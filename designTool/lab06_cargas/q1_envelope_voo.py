@@ -235,9 +235,10 @@ def curvas(env, base):
     VC, VD = v['VC'], v['VD']
     n_pos, n_neg = env['n_max'], env['n_min']
 
-    # linha de estol positiva de n = 1 ate n_max (ou ate V_D, se V_A > V_D)
+    # linhas de estol a partir da origem, como na FAR 25.333(b): a positiva
+    # vai ate n_max (ou ate V_D, se V_A > V_D) e a negativa ate n = -1
     V_top = min(VA, VD)
-    Vp = np.linspace(VS1, V_top, 80)
+    Vp = np.linspace(0.0, V_top, 80)
     np_ = RHO0*Vp**2*base['CLmax']/(2*WS)
     Vn = np.linspace(0.0, VSn, 80)
     nn = -RHO0*Vn**2*abs(base['CLmin'])/(2*WS)
@@ -252,32 +253,50 @@ def curvas(env, base):
             'rajada': (np.array(raj_x), np.array(raj_y))}
 
 
+def virg(x, nd):
+    '''Numero com virgula decimal (texto das figuras).'''
+    return ('%.*f' % (nd, x)).replace('.', ',').replace('-', '−')
+
+
+def milhar_txt(x):
+    '''Inteiro com espaco separando os milhares (texto das figuras).'''
+    return format(int(round(x)), ',').replace(',', ' ')
+
+
 def figura(res, chave, arquivo):
+    from matplotlib.ticker import FuncFormatter
     base, env = res['base'], res['condicoes'][chave]
     c = curvas(env, base)
     v = env['velocidades_EAS']
 
     fig, ax = plt.subplots(figsize=(8.0, 5.4))
-    # linhas de estol estendidas (pontilhadas) para leitura
-    Vext = np.linspace(0, v['VD']*1.02, 200)
+    # linha de estol positiva prolongada alem do ponto A (pontilhada), para
+    # mostrar onde ela cruza V_C e V_D
+    Vext = np.linspace(min(v['VA'], v['VD']), v['VD']*1.02, 60)
     ax.plot(Vext, RHO0*Vext**2*base['CLmax']/(2*env['WS']), ':', color='0.6',
             lw=0.8)
-    ax.plot(Vext, -RHO0*Vext**2*abs(base['CLmin'])/(2*env['WS']), ':',
-            color='0.6', lw=0.8)
 
     mx, my = c['manobra']
     ax.plot(mx, my, '-', color='C0', lw=2.0, label='Manobra')
     ax.plot(c['estol_neg'][0], c['estol_neg'][1], '-', color='C0', lw=2.0)
     rx, ry = c['rajada']
     ax.plot(rx, ry, '--', color='C3', lw=1.6, label='Rajada')
-    # retas de rajada saindo de (0, 1)
-    for Vk, dn in ((v['VB'], env['dn_B']), (v['VC'], env['dn_C']),
-                   (v['VD'], env['dn_D'])):
+    # retas de rajada saindo de (0, 1): U_ref (passa por V_B e V_C) e
+    # U_ref/2 (V_D)
+    for i, (Vk, dn) in enumerate(((v['VC'], env['dn_C']),
+                                  (v['VD'], env['dn_D']))):
         for s in (+1, -1):
             ax.plot([0, Vk], [1, 1 + s*dn], '-', color='C3', lw=0.5,
-                    alpha=0.5)
+                    alpha=0.5,
+                    label=(r'Retas de rajada ($U_{ref}$ e $U_{ref}/2$)'
+                           if i == 0 and s > 0 else None))
 
     nmax = env['n_max']
+    if env['VA_existe']:
+        # ponto A (V_A, n_max): condicao simulada no item 2
+        ax.plot(v['VA'], nmax, 'o', color='C0', ms=5, zorder=5)
+        ax.annotate('A', (v['VA'], nmax), xytext=(-8, 5),
+                    textcoords='offset points', ha='right', fontsize=10)
     ylim = (min(-1.6, 1 - env['dn_C'] - 0.3),
             max(nmax, 1 + env['dn_C'], 1 + env['dn_B']) + 0.6)
     nomes = sorted((k for k in ('VS1', 'VA', 'VB', 'VC', 'VD')
@@ -297,15 +316,19 @@ def figura(res, chave, arquivo):
     ax.set_ylim(*ylim)
     ax.set_xlabel('Velocidade equivalente $V_E$ [m/s]')
     ax.set_ylabel('Fator de carga $n$')
-    ax.set_title('%s: W = %.0f kgf, h = %.0f ft, $M_C$ = %.2f, $M_D$ = %.2f'
-                 % (ROTULO[chave], env['W_kgf'], base['h_ft'], base['MC'],
-                    base['MD']))
+    ax.set_title('%s: W = %s kgf, h = %s ft, $M_C$ = %s, $M_D$ = %s'
+                 % (ROTULO[chave], milhar_txt(env['W_kgf']),
+                    milhar_txt(base['h_ft']), virg(base['MC'], 2),
+                    virg(base['MD'], 2)))
     ax.grid(alpha=0.3)
-    ax.legend(loc='upper left', title='$C_{L_{max}}$ = %.3f' % base['CLmax'],
+    ax.legend(loc='upper left', fontsize=9,
+              title=r'$C_{L,\max}$ = %s, $C_{L,\min}$ = %s'
+              % (virg(base['CLmax'], 3), virg(base['CLmin'], 2)),
               title_fontsize=9)
     if not env['VA_existe']:
-        ax.text(0.98, 0.97, '$V_A$ = %.1f m/s > $V_D$: estol a n = %.2f em $V_D$'
-                % (v['VA'], RHO0*v['VD']**2*base['CLmax']/(2*env['WS'])),
+        ax.text(0.98, 0.97, '$V_A$ = %s m/s > $V_D$: estol a n = %s em $V_D$'
+                % (virg(v['VA'], 1),
+                   virg(RHO0*v['VD']**2*base['CLmax']/(2*env['WS']), 2)),
                 transform=ax.transAxes, ha='right', va='top', fontsize=9,
                 bbox=dict(fc='#fff3cd', ec='0.6'))
 
@@ -313,7 +336,8 @@ def figura(res, chave, arquivo):
     sq = np.sqrt(base['sigma'])
     sec = ax.secondary_xaxis('top', functions=(
         lambda ve: ve/sq/base['a'], lambda m: m*base['a']*sq))
-    sec.set_xlabel('Mach em %.0f ft' % base['h_ft'])
+    sec.set_xlabel('Mach a %s ft' % milhar_txt(base['h_ft']))
+    sec.xaxis.set_major_formatter(FuncFormatter(lambda x, _: virg(x, 1)))
     fig.tight_layout()
     fig.savefig(arquivo, dpi=200)
     plt.close(fig)
@@ -417,6 +441,224 @@ def escreve_csv(res, pasta=RESDIR):
                             '%.4f' % c['mach'][k], '%.2f' % (VE/KT)])
 
 
+def escreve_secao_tex(res):
+    '''Secao 1 do relatorio em arquivo unico (como o item2_resultados.tex).
+
+    Grava tex_q1/item1_envelope.tex e copia as duas figuras para tex_q1/,
+    para colar tudo na mesma pasta do Overleaf.
+    '''
+    import shutil
+    os.makedirs(TEXDIR, exist_ok=True)
+    b = res['base']
+    ci, cf = res['condicoes']['inicio'], res['condicoes']['fim']
+    n_far = 2.1 + 24000.0/(b['W0_N']/lb2N + 10000.0)
+    W = r'W_{\textrm{início}}'
+
+    def lin_v(k, rot):
+        return rot + ''.join(
+            ' & $%s$ & $%s$ & $%s$' % (br(c['velocidades_EAS'][k], 1),
+                                       br(c['velocidades_TAS'][k], 1),
+                                       br(c['mach'][k], 3))
+            for c in (ci, cf)) + r' \\'
+
+    def lin_n(rot, f):
+        return rot + ''.join(r' & \multicolumn{3}{c}{%s}' % f(c)
+                             for c in (ci, cf)) + r' \\'
+
+    def raj(k):
+        return lambda c: '$%s$ / $%s$' % (br(1 + c[k], 2), br(1 - c[k], 2))
+
+    t = [
+        r'% NJ-0502 --- Atividade 06, secao 1 do relatorio (envelope de voo)',
+        r'% Gerado por q1_envelope_voo.py a partir de '
+        r'resultados_q1/q1_envelope.json.',
+        r'% No Overleaf: \input{item1_envelope} antes do item2_resultados e',
+        r'% copie vn_inicio.png e vn_fim.png para a mesma pasta.',
+        '',
+        r'\section{Envelope de Voo}',
+        r'\label{sec:envelope}',
+        '',
+        r'\subsection{Dados de entrada}',
+        '',
+        r'A Tabela~\ref{tab:q1-dados} reúne os parâmetros utilizados na '
+        r'construção dos diagramas V--n para as condições de início e fim de '
+        r'cruzeiro.',
+        '',
+        r'\begin{table}[htbp]',
+        r'\centering',
+        r'\caption{Dados de entrada para o envelope de voo.}',
+        r'\label{tab:q1-dados}',
+        r'\begin{tabular}{lll}',
+        r'\toprule',
+        r'Parâmetro & Valor & Descrição \\',
+        r'\midrule',
+        r'$W_{\mathrm{MTOW}}$ & $%s$ N & MTOW da aeronave ($%s$ kgf) \\'
+        % (milhar(b['W0_N']), milhar(b['W0_kgf'])),
+        r'$%s$ & $%s$ N & Peso no início do cruzeiro ($%s$ kgf) \\'
+        % (W, milhar(ci['W_N']), milhar(ci['W_kgf'])),
+        r'$W_{\textrm{fim}}$ & $%s$ N & Peso no fim do cruzeiro ($%s$ kgf) \\'
+        % (milhar(cf['W_N']), milhar(cf['W_kgf'])),
+        r'$S_{\mathrm{ref}}$ & $%s$ m$^2$ & Área de referência \\'
+        % br(b['Sref'], 2),
+        r'$c_{\mathrm{ref}}$ & $%s$ m & Corda de referência '
+        r'(corda média aerodinâmica) \\' % br(b['cref'], 3),
+        r'$h_{\textrm{cruzeiro}}$ & $%s$ m & Altitude de cruzeiro '
+        r'($%s$ ft) \\' % (milhar(b['h_m']), milhar(b['h_ft'])),
+        r'$C_{L,\max}$ & $%s$ & Máximo coeficiente de sustentação '
+        r'(asa limpa) \\' % br(b['CLmax'], 3),
+        r'$C_{L,\min}$ & $%s$ & Mínimo coeficiente de sustentação \\'
+        % br(b['CLmin'], 2),
+        r'$C_{L\alpha}$ & $%s$ rad$^{-1}$ & Inclinação da curva de '
+        r'sustentação (avião, em $M_C$) \\' % br(b['CLa'], 3),
+        r'$M_{\textrm{cruzeiro}}$ & $%s$ & Mach de cruzeiro \\'
+        % br(b['M_cruzeiro'], 2),
+        r'$M_C$ & $%s$ & Mach de projeto de cruzeiro ($M_C = M_{MO}$) \\'
+        % br(b['MC'], 2),
+        r'$M_D$ & $%s$ & Mach de mergulho ($M_D = M_C + %s$) \\'
+        % (br(b['MD'], 2), br(b['MD'] - b['MC'], 2)),
+        r'$U_{\mathrm{ref}}$ & $%s$ m/s EAS & Velocidade de rajada de '
+        r'referência ($%s$ ft/s) \\' % (br(b['U_ref'], 2),
+                                        br(b['U_ref']/ft2m, 2)),
+        r'\bottomrule',
+        r'\end{tabular}',
+        r'\end{table}',
+        '',
+        r'Os pesos vêm do designTool, pelas frações de massa da missão: '
+        r'$%s$ é o peso após a decolagem e a subida, e $W_{\textrm{fim}}$ é '
+        r'$%s$ multiplicado pela fração de massa do cruzeiro. São os mesmos '
+        r'pesos da Seção~\ref{sec:simulacoes-aero}. O $C_{L,\max}$ é o da '
+        r'asa limpa do designTool, $0{,}9\,c_{\ell,\max}\cos\Lambda$, e o '
+        r'$C_{L,\min}$ é o valor fixado pelo professor para a atividade. O '
+        r'$C_{L\alpha}$ é o do avião completo no AVL (modelo da equipe, CG '
+        r'dianteiro), obtido entre $\alpha = 0^\circ$ e $2^\circ$ em $M_C$, '
+        r'que é onde a rajada é avaliada; no Mach de cruzeiro ele vale '
+        r'$%s$~rad$^{-1}$.' % (W, W, br(b['CLa_cruzeiro'], 3)),
+        '',
+        r'Os diagramas seguem os critérios do 14~CFR Part~25 e são traçados '
+        r'em velocidade equivalente ($V_{\mathrm{EAS}}$), na altitude de '
+        r'cruzeiro (ISA: $\rho = %s$~kg/m$^3$, $a = %s$~m/s):'
+        % (br(b['rho'], 4), br(b['a'], 2)),
+        '',
+        r'\begin{itemize}',
+        r'\item \textbf{Manobra} (\S\,25.333 e \S\,25.337): '
+        r'$n_{\max} = 2{,}1 + 24\,000/(W + 10\,000)$, com $W$ em lb, limitado '
+        r'ao intervalo $[2{,}5;\ 3{,}8]$. Para o MTOW a expressão dá $%s$, '
+        r'logo $n_{\max} = %s$. O fator negativo é $n_{\min} = %s$ até $V_C$, '
+        r'variando linearmente até $0$ em $V_D$. As linhas de estol são '
+        r'$n = \rho_0 V_{\mathrm{EAS}}^2 S_{\mathrm{ref}} C_L/(2W)$, com '
+        r'$C_{L,\max}$ e $C_{L,\min}$, de onde '
+        r'$V_{S1} = \sqrt{2W/(\rho_0 S_{\mathrm{ref}} C_{L,\max})}$ e '
+        r'$V_A = V_{S1}\sqrt{n_{\max}}$.'
+        % (br(n_far, 2), br(ci['n_max'], 1), br(ci['n_min'], 1)),
+        r'\item \textbf{Velocidades de projeto} (\S\,25.335): $V_C$ foi '
+        r'tomada igual a $V_{MO}$, com $M_C = M_{MO} = %s$, e '
+        r'$M_D = M_C + %s = %s$, margem prevista na \S\,25.335(b) quando '
+        r'$M_C$ é limitado por compressibilidade.'
+        % (br(b['MC'], 2), br(b['MD'] - b['MC'], 2), br(b['MD'], 2)),
+        r'\item \textbf{Rajada} (\S\,25.341 e \S\,25.335(d)):',
+        r'\[',
+        r'\Delta n = \frac{K_g\,\rho_0\,U\,V_{\mathrm{EAS}}\,C_{L\alpha}}'
+        r'{2\,W/S_{\mathrm{ref}}},\qquad',
+        r'K_g = \frac{0{,}88\,\mu_g}{5{,}3+\mu_g},\qquad',
+        r'\mu_g = \frac{2\,W/S_{\mathrm{ref}}}{\rho\,\bar{c}\,C_{L\alpha}\,g},',
+        r'\]',
+        r'com $\bar{c} = S_{\mathrm{ref}}/b = %s$~m (corda média geométrica) '
+        r'e $\rho$ na altitude de cruzeiro. $U_{\mathrm{ref}}$ é interpolado '
+        r'linearmente na \S\,25.341(a)(5)(i) (56~ft/s ao nível do mar, '
+        r'44~ft/s a $15\,000$~ft e $20{,}86$~ft/s a $60\,000$~ft). Usa-se '
+        r'$U = U_{\mathrm{ref}}$ em $V_B$ e $V_C$, e $U = U_{\mathrm{ref}}/2$ '
+        r'em $V_D$. A velocidade de rajada máxima é '
+        r'$V_B = V_{S1}\sqrt{1+\Delta n(V_C)}$.' % br(b['c_mg'], 3),
+        r'\end{itemize}',
+        '',
+        r'\subsection{Diagrama V--n --- início do cruzeiro}',
+        '',
+        r'A Figura~\ref{fig:vn-inicio} mostra o diagrama para '
+        r'$W = %s = %s$~N.' % (W, milhar(ci['W_N'])),
+        '',
+        r'\begin{figure}[htbp]',
+        r'\centering',
+        r'\includegraphics[width=0.9\textwidth]{vn_inicio.png}',
+        r'\caption{Diagrama V--n da aeronave no início do cruzeiro '
+        r'($W = %s$), com as retas de manobra e de rajada.}' % W,
+        r'\label{fig:vn-inicio}',
+        r'\end{figure}',
+        '',
+        r'\subsection{Diagrama V--n --- fim do cruzeiro}',
+        '',
+        r'A Figura~\ref{fig:vn-fim} mostra o diagrama para '
+        r'$W = W_{\textrm{fim}} = %s$~N.' % milhar(cf['W_N']),
+        '',
+        r'\begin{figure}[htbp]',
+        r'\centering',
+        r'\includegraphics[width=0.9\textwidth]{vn_fim.png}',
+        r'\caption{Diagrama V--n da aeronave no fim do cruzeiro '
+        r'($W = W_{\textrm{fim}}$), com as retas de manobra e de rajada.}',
+        r'\label{fig:vn-fim}',
+        r'\end{figure}',
+        '',
+        r'\subsection{Pontos característicos}',
+        '',
+        r'A Tabela~\ref{tab:q1-pontos} resume as velocidades e os fatores de '
+        r'carga que definem os dois diagramas. A EAS é o eixo das figuras; a '
+        r'TAS e o Mach são os valores a $%s$~ft.' % milhar(b['h_ft']),
+        '',
+        r'\begin{table}[htbp]',
+        r'\centering',
+        r'\caption{Velocidades e fatores de carga característicos dos '
+        r'diagramas V--n.}',
+        r'\label{tab:q1-pontos}',
+        r'\begin{tabular}{l rrr rrr}',
+        r'\toprule',
+        r' & \multicolumn{3}{c}{Início do cruzeiro} & '
+        r'\multicolumn{3}{c}{Fim do cruzeiro} \\',
+        r'\cmidrule(lr){2-4}\cmidrule(lr){5-7}',
+        r' & EAS [m/s] & TAS [m/s] & Mach & EAS [m/s] & TAS [m/s] & Mach \\',
+        r'\midrule',
+        lin_v('VS1', r'$V_{S1}$ (estol, $n = 1$)'),
+        lin_v('VS_neg', r'$V_{S}^{-}$ (estol, $n = -1$)'),
+        lin_v('VA', r'$V_A$ (manobra)'),
+        lin_v('VB', r'$V_B$ (rajada máxima)'),
+        lin_v('VC', r'$V_C$'),
+        lin_v('VD', r'$V_D$'),
+        r'\midrule',
+        lin_n(r'$n_{\max}$ / $n_{\min}$',
+              lambda c: '$%s$ / $%s$' % (br(c['n_max'], 1),
+                                         br(c['n_min'], 1))),
+        lin_n(r'$W/S_{\mathrm{ref}}$ [Pa]',
+              lambda c: '$%s$' % milhar(c['WS'])),
+        lin_n(r'$\mu_g$ / $K_g$',
+              lambda c: '$%s$ / $%s$' % (br(c['mu_g'], 1), br(c['K_g'], 3))),
+        lin_n(r'$n$ de rajada em $V_B$ ($+$/$-$)', raj('dn_B')),
+        lin_n(r'$n$ de rajada em $V_C$ ($+$/$-$)', raj('dn_C')),
+        lin_n(r'$n$ de rajada em $V_D$ ($+$/$-$)', raj('dn_D')),
+        r'\bottomrule',
+        r'\end{tabular}',
+        r'\end{table}',
+        '',
+        r'Em $V_B$, $V_C$ e $V_D$ os fatores de carga de rajada ficam dentro '
+        r'do envelope de manobra. O maior deles ocorre em $V_C$ e vale $%s$ no '
+        r'início e $%s$ no fim do cruzeiro, abaixo de $n_{\max} = %s$; a '
+        r'rajada é maior no fim do cruzeiro porque a aeronave está mais leve '
+        r'(menor $W/S_{\mathrm{ref}}$). No lado negativo, o menor fator de '
+        r'rajada é $%s$, contra $n_{\min} = %s$. Os dois diagramas têm '
+        r'$V_{S1} < V_B < V_A < V_C < V_D$, e no início do cruzeiro $V_A$ '
+        r'fica próximo de $V_C$ ($M = %s$ contra $%s$). A condição de '
+        r'manobra simétrica simulada na Seção~\ref{sec:simulacoes-aero} é o '
+        r'ponto A ($V_A$, $n_{\max} = %s$) de cada diagrama.'
+        % (br(1 + ci['dn_C'], 2), br(1 + cf['dn_C'], 2),
+           br(ci['n_max'], 1),
+           br(min(1 - ci['dn_C'], 1 - cf['dn_C']), 2), br(ci['n_min'], 1),
+           br(ci['mach']['VA'], 3), br(ci['mach']['VC'], 3),
+           br(ci['n_max'], 1)),
+    ]
+    with open(os.path.join(TEXDIR, 'item1_envelope.tex'), 'w',
+              encoding='utf-8') as f:
+        f.write('\n'.join(t) + '\n')
+    for chave in ('inicio', 'fim'):
+        shutil.copy(os.path.join(RESDIR, 'vn_%s.png' % chave), TEXDIR)
+
+
 def imprime(res):
     b = res['base']
     print('Dados do envelope (NJ-0502, my_airplane vigente):')
@@ -504,6 +746,7 @@ def main():
         figura(res, chave, os.path.join(RESDIR, 'vn_%s.png' % chave))
     escreve_csv(res)
     escreve_tex(res)
+    escreve_secao_tex(res)
     print('\nsaidas em', RESDIR, 'e', TEXDIR)
 
 

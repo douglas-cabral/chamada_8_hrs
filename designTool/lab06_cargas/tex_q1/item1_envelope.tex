@@ -1,0 +1,107 @@
+% NJ-0502 --- Atividade 06, secao 1 do relatorio (envelope de voo)
+% Gerado por q1_envelope_voo.py a partir de resultados_q1/q1_envelope.json.
+% No Overleaf: \input{item1_envelope} antes do item2_resultados e
+% copie vn_inicio.png e vn_fim.png para a mesma pasta.
+
+\section{Envelope de Voo}
+\label{sec:envelope}
+
+\subsection{Dados de entrada}
+
+A Tabela~\ref{tab:q1-dados} reúne os parâmetros utilizados na construção dos diagramas V--n para as condições de início e fim de cruzeiro.
+
+\begin{table}[htbp]
+\centering
+\caption{Dados de entrada para o envelope de voo.}
+\label{tab:q1-dados}
+\begin{tabular}{lll}
+\toprule
+Parâmetro & Valor & Descrição \\
+\midrule
+$W_{\mathrm{MTOW}}$ & $2\,680\,876$ N & MTOW da aeronave ($273\,280$ kgf) \\
+$W_{\textrm{início}}$ & $2\,562\,102$ N & Peso no início do cruzeiro ($261\,172$ kgf) \\
+$W_{\textrm{fim}}$ & $1\,791\,530$ N & Peso no fim do cruzeiro ($182\,623$ kgf) \\
+$S_{\mathrm{ref}}$ & $382{,}93$ m$^2$ & Área de referência \\
+$c_{\mathrm{ref}}$ & $6{,}904$ m & Corda de referência (corda média aerodinâmica) \\
+$h_{\textrm{cruzeiro}}$ & $10\,668$ m & Altitude de cruzeiro ($35\,000$ ft) \\
+$C_{L,\max}$ & $1{,}304$ & Máximo coeficiente de sustentação (asa limpa) \\
+$C_{L,\min}$ & $-0{,}80$ & Mínimo coeficiente de sustentação \\
+$C_{L\alpha}$ & $7{,}059$ rad$^{-1}$ & Inclinação da curva de sustentação (avião, em $M_C$) \\
+$M_{\textrm{cruzeiro}}$ & $0{,}85$ & Mach de cruzeiro \\
+$M_C$ & $0{,}89$ & Mach de projeto de cruzeiro ($M_C = M_{MO}$) \\
+$M_D$ & $0{,}96$ & Mach de mergulho ($M_D = M_C + 0{,}07$) \\
+$U_{\mathrm{ref}}$ & $10{,}28$ m/s EAS & Velocidade de rajada de referência ($33{,}72$ ft/s) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os pesos vêm do designTool, pelas frações de massa da missão: $W_{\textrm{início}}$ é o peso após a decolagem e a subida, e $W_{\textrm{fim}}$ é $W_{\textrm{início}}$ multiplicado pela fração de massa do cruzeiro. São os mesmos pesos da Seção~\ref{sec:simulacoes-aero}. O $C_{L,\max}$ é o da asa limpa do designTool, $0{,}9\,c_{\ell,\max}\cos\Lambda$, e o $C_{L,\min}$ é o valor fixado pelo professor para a atividade. O $C_{L\alpha}$ é o do avião completo no AVL (modelo da equipe, CG dianteiro), obtido entre $\alpha = 0^\circ$ e $2^\circ$ em $M_C$, que é onde a rajada é avaliada; no Mach de cruzeiro ele vale $6{,}754$~rad$^{-1}$.
+
+Os diagramas seguem os critérios do 14~CFR Part~25 e são traçados em velocidade equivalente ($V_{\mathrm{EAS}}$), na altitude de cruzeiro (ISA: $\rho = 0{,}3805$~kg/m$^3$, $a = 296{,}59$~m/s):
+
+\begin{itemize}
+\item \textbf{Manobra} (\S\,25.333 e \S\,25.337): $n_{\max} = 2{,}1 + 24\,000/(W + 10\,000)$, com $W$ em lb, limitado ao intervalo $[2{,}5;\ 3{,}8]$. Para o MTOW a expressão dá $2{,}14$, logo $n_{\max} = 2{,}5$. O fator negativo é $n_{\min} = -1{,}0$ até $V_C$, variando linearmente até $0$ em $V_D$. As linhas de estol são $n = \rho_0 V_{\mathrm{EAS}}^2 S_{\mathrm{ref}} C_L/(2W)$, com $C_{L,\max}$ e $C_{L,\min}$, de onde $V_{S1} = \sqrt{2W/(\rho_0 S_{\mathrm{ref}} C_{L,\max})}$ e $V_A = V_{S1}\sqrt{n_{\max}}$.
+\item \textbf{Velocidades de projeto} (\S\,25.335): $V_C$ foi tomada igual a $V_{MO}$, com $M_C = M_{MO} = 0{,}89$, e $M_D = M_C + 0{,}07 = 0{,}96$, margem prevista na \S\,25.335(b) quando $M_C$ é limitado por compressibilidade.
+\item \textbf{Rajada} (\S\,25.341 e \S\,25.335(d)):
+\[
+\Delta n = \frac{K_g\,\rho_0\,U\,V_{\mathrm{EAS}}\,C_{L\alpha}}{2\,W/S_{\mathrm{ref}}},\qquad
+K_g = \frac{0{,}88\,\mu_g}{5{,}3+\mu_g},\qquad
+\mu_g = \frac{2\,W/S_{\mathrm{ref}}}{\rho\,\bar{c}\,C_{L\alpha}\,g},
+\]
+com $\bar{c} = S_{\mathrm{ref}}/b = 6{,}013$~m (corda média geométrica) e $\rho$ na altitude de cruzeiro. $U_{\mathrm{ref}}$ é interpolado linearmente na \S\,25.341(a)(5)(i) (56~ft/s ao nível do mar, 44~ft/s a $15\,000$~ft e $20{,}86$~ft/s a $60\,000$~ft). Usa-se $U = U_{\mathrm{ref}}$ em $V_B$ e $V_C$, e $U = U_{\mathrm{ref}}/2$ em $V_D$. A velocidade de rajada máxima é $V_B = V_{S1}\sqrt{1+\Delta n(V_C)}$.
+\end{itemize}
+
+\subsection{Diagrama V--n --- início do cruzeiro}
+
+A Figura~\ref{fig:vn-inicio} mostra o diagrama para $W = W_{\textrm{início}} = 2\,562\,102$~N.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{vn_inicio.png}
+\caption{Diagrama V--n da aeronave no início do cruzeiro ($W = W_{\textrm{início}}$), com as retas de manobra e de rajada.}
+\label{fig:vn-inicio}
+\end{figure}
+
+\subsection{Diagrama V--n --- fim do cruzeiro}
+
+A Figura~\ref{fig:vn-fim} mostra o diagrama para $W = W_{\textrm{fim}} = 1\,791\,530$~N.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{vn_fim.png}
+\caption{Diagrama V--n da aeronave no fim do cruzeiro ($W = W_{\textrm{fim}}$), com as retas de manobra e de rajada.}
+\label{fig:vn-fim}
+\end{figure}
+
+\subsection{Pontos característicos}
+
+A Tabela~\ref{tab:q1-pontos} resume as velocidades e os fatores de carga que definem os dois diagramas. A EAS é o eixo das figuras; a TAS e o Mach são os valores a $35\,000$~ft.
+
+\begin{table}[htbp]
+\centering
+\caption{Velocidades e fatores de carga característicos dos diagramas V--n.}
+\label{tab:q1-pontos}
+\begin{tabular}{l rrr rrr}
+\toprule
+ & \multicolumn{3}{c}{Início do cruzeiro} & \multicolumn{3}{c}{Fim do cruzeiro} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+ & EAS [m/s] & TAS [m/s] & Mach & EAS [m/s] & TAS [m/s] & Mach \\
+\midrule
+$V_{S1}$ (estol, $n = 1$) & $91{,}5$ & $164{,}2$ & $0{,}554$ & $76{,}5$ & $137{,}3$ & $0{,}463$ \\
+$V_{S}^{-}$ (estol, $n = -1$) & $116{,}9$ & $209{,}7$ & $0{,}707$ & $97{,}7$ & $175{,}3$ & $0{,}591$ \\
+$V_A$ (manobra) & $144{,}7$ & $259{,}7$ & $0{,}876$ & $121{,}0$ & $217{,}1$ & $0{,}732$ \\
+$V_B$ (rajada máxima) & $123{,}1$ & $220{,}9$ & $0{,}745$ & $111{,}7$ & $200{,}3$ & $0{,}676$ \\
+$V_C$ & $147{,}1$ & $264{,}0$ & $0{,}890$ & $147{,}1$ & $264{,}0$ & $0{,}890$ \\
+$V_D$ & $158{,}7$ & $284{,}7$ & $0{,}960$ & $158{,}7$ & $284{,}7$ & $0{,}960$ \\
+\midrule
+$n_{\max}$ / $n_{\min}$ & \multicolumn{3}{c}{$2{,}5$ / $-1{,}0$} & \multicolumn{3}{c}{$2{,}5$ / $-1{,}0$} \\
+$W/S_{\mathrm{ref}}$ [Pa] & \multicolumn{3}{c}{$6\,691$} & \multicolumn{3}{c}{$4\,678$} \\
+$\mu_g$ / $K_g$ & \multicolumn{3}{c}{$84{,}5$ / $0{,}828$} & \multicolumn{3}{c}{$59{,}1$ / $0{,}808$} \\
+$n$ de rajada em $V_B$ ($+$/$-$) & \multicolumn{3}{c}{$1{,}68$ / $0{,}32$} & \multicolumn{3}{c}{$1{,}86$ / $0{,}14$} \\
+$n$ de rajada em $V_C$ ($+$/$-$) & \multicolumn{3}{c}{$1{,}81$ / $0{,}19$} & \multicolumn{3}{c}{$2{,}13$ / $-0{,}13$} \\
+$n$ de rajada em $V_D$ ($+$/$-$) & \multicolumn{3}{c}{$1{,}44$ / $0{,}56$} & \multicolumn{3}{c}{$1{,}61$ / $0{,}39$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em $V_B$, $V_C$ e $V_D$ os fatores de carga de rajada ficam dentro do envelope de manobra. O maior deles ocorre em $V_C$ e vale $1{,}81$ no início e $2{,}13$ no fim do cruzeiro, abaixo de $n_{\max} = 2{,}5$; a rajada é maior no fim do cruzeiro porque a aeronave está mais leve (menor $W/S_{\mathrm{ref}}$). No lado negativo, o menor fator de rajada é $-0{,}13$, contra $n_{\min} = -1{,}0$. Os dois diagramas têm $V_{S1} < V_B < V_A < V_C < V_D$, e no início do cruzeiro $V_A$ fica próximo de $V_C$ ($M = 0{,}876$ contra $0{,}890$). A condição de manobra simétrica simulada na Seção~\ref{sec:simulacoes-aero} é o ponto A ($V_A$, $n_{\max} = 2{,}5$) de cada diagrama.

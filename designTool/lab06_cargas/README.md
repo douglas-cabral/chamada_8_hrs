@@ -12,6 +12,8 @@ O item pede diagramas V-n para o **início** e o **fim do cruzeiro**.
 | Mach de mergulho | **M_D = MMO + 0,07 = 0,96** (definido pelo professor em sala) |
 
 Script: `q1_envelope_voo.py`. Saídas em `resultados_q1/` e `tex_q1/`.
+Arquivo único para o relatório: `tex_q1/item1_envelope.tex` (copie também
+`vn_inicio.png` e `vn_fim.png` para a mesma pasta no Overleaf).
 
 ---
 
@@ -317,6 +319,7 @@ que a 25.341 define. Com a CMA (6,904 m), μ_g cai ~13%, K_g cai junto e o
 | **C_Lmin definido pelo professor** (C_Lmin = −0,80 fixo) | Antes era hipótese, −0,8·C_Lmax = −1,043. Muda só a linha de estol negativo: V_S⁻ vai de 102,3 para 116,9 m/s EAS (início) e de 85,6 para 97,7 (fim). | Pesos, V_S1, V_A, V_B, V_C, V_D, toda a rajada e o contorno positivo |
 | **M_C/M_D definidos em sala** (M_C = MMO = 0,89; M_D = 0,96) | Antes: M_C = M_cr = 0,85 e M_D = 0,90. Mudam V_C (140,5 → 147,1 m/s EAS), V_D (148,8 → 158,7), V_B, todo o envelope de rajada e o C_Lα da rajada (6,754 → 7,059 rad⁻¹). | Pesos, V_S1 e V_A |
 | **`b8f7de4` (22/10)**: `fwd.avl`/`aft.avl` viraram a asa com washout −7° e os `*_washout.avl` foram removidos | A primeira rodada foi com a asa reta (C_Lα = 6,735 rad⁻¹ em M 0,85, i_t = −3,429°). Diferença < 0,3% em C_Lα. | — |
+| **Seção 1 do relatório (05/11)**: `tex_q1/item1_envelope.tex` gerado pelo script; figuras com vírgula decimal, linhas de estol desde a origem e ponto A marcado | Só o desenho das figuras. Rodada completa refeita após o `git pull`: JSON idêntico ao anterior. | Todos os números |
 
 A asa reta agora existe só como cópia local (`fwd_reta.avl`/`aft_reta.avl`,
 no `.gitignore`).
@@ -347,8 +350,10 @@ pela plataforma: `AVL_package/avl337.exe` no Windows e `AVL_package/avl`
 | `resultados_q1/vn_inicio.png`, `vn_fim.png` | diagramas V-n (C_Lmax oficial, 1,304) |
 | `resultados_q1/clmax_1p30/` | variante C_Lmax = 1,30: JSON, CSV e as duas figuras |
 | `resultados_q1/clmax_avl/` | variante C_Lmax do AVL (1,074): JSON, CSV e as duas figuras |
-| `tex_q1/tab_dados.tex` | tabela 1.1 em LaTeX (para o relatório) |
-| `tex_q1/tab_velocidades.tex` | tabela 1.2 em LaTeX |
+| `tex_q1/item1_envelope.tex` | **arquivo único da Seção 1 do relatório** (tabelas, texto e figuras); no Overleaf, `\input{item1_envelope}` antes do `item2_resultados` |
+| `tex_q1/vn_inicio.png`, `vn_fim.png` | cópias das figuras, para colar no Overleaf junto com o `.tex` |
+| `tex_q1/tab_dados.tex` | tabela 1.1 em LaTeX (formato antigo, mantida) |
+| `tex_q1/tab_velocidades.tex` | tabela 1.2 em LaTeX (formato antigo, mantida) |
 
 Parâmetros no topo do script: `CLMAX_FONTE`, `CLMIN`, `MMO`,
 `DELTA_MD`.
