@@ -1,0 +1,169 @@
+% NJ-0502 --- Atividade 06, secao 3 do relatorio (gerado por
+% q3_esforcos_asa.py). Figuras em resultados_esforcos/.
+
+\section{Diagramas de Esforços da Asa}
+\label{sec:esforcos}
+
+Assume-se que o peso estrutural da asa e o peso de combustível são
+distribuídos ao longo da envergadura de forma proporcional à corda
+local.
+
+\subsection{Condições de voo e valores de referência}
+\label{sec:esforcos-dados}
+
+\begin{table}[H]
+\centering
+\caption{Condições de voo dos diagramas de esforços ($V_A$, $n_z = 2{,}5$, aeronave trimada). Pesos dos componentes na Tabela~\ref{tab:avl-pesos}.}
+\label{tab:esforcos-condicoes}
+\begin{tabular}{lrr}
+\toprule
+& Início do cruzeiro & Fim do cruzeiro \\
+\midrule
+Peso da aeronave & 2\,562\,102~N & 1\,791\,530~N \\
+Peso de combustível & 842\,383~N & 71\,811~N \\
+Altitude & 35\,000~ft & 35\,000~ft \\
+Número de Mach & 0{,}876 & 0{,}732 \\
+Velocidade equivalente ($V_{EAS}$) & 144{,}7~m/s & 121{,}0~m/s \\
+Velocidade verdadeira ($V_{TAS}$) & 259{,}7~m/s & 217{,}1~m/s \\
+Pressão dinâmica ($q_\infty$) & 12\,828~Pa & 8\,970~Pa \\
+Fator de carga ($n_z$) & 2{,}5 & 2{,}5 \\
+$C_L$ total da aeronave & 1{,}304 & 1{,}304 \\
+Ângulo de ataque ($\alpha$) & 9{,}19$^\circ$ & 10{,}80$^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Valores de referência da semi-asa usados nos diagramas.}
+\label{tab:esforcos-referencias}
+\begin{tabular}{llp{0.52\textwidth}}
+\toprule
+Parâmetro & Valor & Descrição \\
+\midrule
+$b/2$ & 31{,}84~m & Semi-envergadura ($y = 0$ no plano de simetria) \\
+$c_{\mathrm{raiz}}$ & 10{,}022~m & Corda em $y = 0$ \\
+$c_{\mathrm{ponta}}$ & 2{,}004~m & Corda na ponta \\
+$c_{\mathrm{ref}}$ & 6{,}904~m & Corda de referência (corda média aerodinâmica) \\
+$S_{\mathrm{ref}}$ & 382{,}93~m$^2$ & Área de referência \\
+$\Gamma$ & 4{,}5$^\circ$ & Diedro da asa \\
+$y_{\mathrm{jun}}$ & 2{,}98~m & Junção asa-fuselagem \\
+$x_e/c$ & 0{,}40 & Eixo de referência do momento torçor: meio da caixa estrutural (20--60\,\% da corda) \\
+$x_{CG}/c$ & 0{,}40 & CG do peso estrutural da asa e do combustível (sobre o eixo) \\
+Tanque & $0 \le y \le 31{,}20$~m & Extensão do combustível ($0{,}98\,b/2$) \\
+$y_{\mathrm{motor}}$ & 9{,}92~m & Motor; CG a $6{,}04$~m à frente do eixo \\
+$y_{\mathrm{MLG}}$ & 6{,}95~m & Trem principal recolhido: carga aplicada no munhão, na longarina traseira (60\,\% da corda), $1{,}65$~m atrás do eixo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Distribuições de carga no início do cruzeiro}
+\label{sec:esforcos-dist-inicio}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/sustentacao_inicio.png}
+\caption{Distribuição de força de sustentação [N/m] ao longo da envergadura no início do cruzeiro. Semi-asa direita, $y = 0$ no plano de simetria. Linha pontilhada: junção asa-fuselagem ($y = 2{,}98$~m).}
+\label{fig:susten-inicio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/inercia_massas_inicio.png}
+\caption{Distribuição das forças de inércia [N/m] do motor, do trem de pouso e do peso estrutural da asa no início do cruzeiro. Inércia $= n_z \times$ peso, para baixo ($n_z = 2{,}5$). Peso da asa proporcional à corda; motor ($y = 9{,}92$~m, $-232\,088$~N) e trem principal ($y = 6{,}95$~m, recolhido, carga no munhão, $-122\,483$~N) como cargas concentradas.}
+\label{fig:inercia-massas-inicio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/inercia_combustivel_inicio.png}
+\caption{Distribuição da força de inércia do combustível [N/m] ao longo da envergadura no início do cruzeiro. Inércia $= n_z \times$ peso, para baixo ($n_z = 2{,}5$). Combustível proporcional à corda no tanque, $0 \le y \le 0{,}98\,b/2$.}
+\label{fig:inercia-combustivel-inicio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/momento_torcor_dist_inicio.png}
+\caption{Distribuição do momento torçor [N$\cdot$m/m] ao longo da envergadura no início do cruzeiro, em torno do eixo a 40\,\% da corda local, positivo cabrando. Setas: torques concentrados do motor (CG $6{,}04$~m à frente do eixo) e do trem principal (munhão a 60\,\% da corda, $1{,}65$~m atrás do eixo), em N$\cdot$m. Asa e combustível têm CG sobre o eixo e não geram torção.}
+\label{fig:torcor-dist-inicio}
+\end{figure}
+
+\subsection{Distribuições de carga no fim do cruzeiro}
+\label{sec:esforcos-dist-fim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/sustentacao_fim.png}
+\caption{Distribuição de força de sustentação [N/m] ao longo da envergadura no fim do cruzeiro. Semi-asa direita, $y = 0$ no plano de simetria. Linha pontilhada: junção asa-fuselagem ($y = 2{,}98$~m).}
+\label{fig:susten-fim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/inercia_massas_fim.png}
+\caption{Distribuição das forças de inércia [N/m] do motor, do trem de pouso e do peso estrutural da asa no fim do cruzeiro. Inércia $= n_z \times$ peso, para baixo ($n_z = 2{,}5$). Peso da asa proporcional à corda; motor ($y = 9{,}92$~m, $-232\,088$~N) e trem principal ($y = 6{,}95$~m, recolhido, carga no munhão, $-122\,483$~N) como cargas concentradas.}
+\label{fig:inercia-massas-fim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/inercia_combustivel_fim.png}
+\caption{Distribuição da força de inércia do combustível [N/m] ao longo da envergadura no fim do cruzeiro. Inércia $= n_z \times$ peso, para baixo ($n_z = 2{,}5$). Combustível proporcional à corda no tanque, $0 \le y \le 0{,}98\,b/2$.}
+\label{fig:inercia-combustivel-fim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/momento_torcor_dist_fim.png}
+\caption{Distribuição do momento torçor [N$\cdot$m/m] ao longo da envergadura no fim do cruzeiro, em torno do eixo a 40\,\% da corda local, positivo cabrando. Setas: torques concentrados do motor (CG $6{,}04$~m à frente do eixo) e do trem principal (munhão a 60\,\% da corda, $1{,}65$~m atrás do eixo), em N$\cdot$m. Asa e combustível têm CG sobre o eixo e não geram torção.}
+\label{fig:torcor-dist-fim}
+\end{figure}
+
+\subsection{Diagramas integrados no início do cruzeiro}
+\label{sec:esforcos-integrados-inicio}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/cortante_inicio.png}
+\caption{Força cortante ao longo da envergadura no início do cruzeiro, integrada da ponta para a raiz; positiva para cima. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:cortante-inicio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/fletor_inicio.png}
+\caption{Momento fletor ao longo da envergadura no início do cruzeiro; positivo levantando a ponta. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:fletor-inicio}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/torcor_inicio.png}
+\caption{Momento torçor ao longo da envergadura no início do cruzeiro, em torno do eixo a 40\,\% da corda local; positivo cabrando. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:torcor-inicio}
+\end{figure}
+
+\subsection{Diagramas integrados no fim do cruzeiro}
+\label{sec:esforcos-integrados-fim}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/cortante_fim.png}
+\caption{Força cortante ao longo da envergadura no fim do cruzeiro, integrada da ponta para a raiz; positiva para cima. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:cortante-fim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/fletor_fim.png}
+\caption{Momento fletor ao longo da envergadura no fim do cruzeiro; positivo levantando a ponta. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:fletor-fim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{resultados_esforcos/torcor_fim.png}
+\caption{Momento torçor ao longo da envergadura no fim do cruzeiro, em torno do eixo a 40\,\% da corda local; positivo cabrando. Linhas pontilhadas: junção asa-fuselagem, trem principal e motor.}
+\label{fig:torcor-fim}
+\end{figure}
+

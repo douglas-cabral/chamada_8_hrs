@@ -441,3 +441,158 @@ python q2_va_manobra.py --tex   # só refaz o arquivo do relatório a partir do 
 | `resultados_q2/q2_va_manobra.json` | pesos, forças e solução do AVL |
 | `resultados_q2/strips_inicio.csv`, `strips_fim.csv` | $c_\ell$ e $c_m$ no $c/4$ por faixa |
 | `resultados_q2/cl_cm_asa.png` | figura da distribuição |
+
+---
+
+## Item 3: Diagramas de esforços da asa
+
+Cargas e esforços na semi-asa nas duas condições do item 2 ($V_A$,
+$n_z = 2{,}5$, mesmo caso AVL com o $C_{L,\max}$ do designTool = **1,304**).
+O script roda de novo o mesmo caso do item 2 para ler as faixas completas
+(área de cada faixa) e confere que $C_L$, $\alpha$, $c_\ell$ e $c_m$ saem
+idênticos aos de `resultados_q2/strips_*.csv`.
+
+**Relatório (Overleaf):** a seção 3 do `main.tex` é o conteúdo de
+`tex_q3/item3_resultados.tex` (a partir do `\section`), com as 14 figuras de
+`tex_q3/resultados_esforcos/` na pasta `resultados_esforcos/` do projeto.
+Nomes e labels seguem o esqueleto que a equipe montou no Overleaf. A seção
+traz só condições de voo, valores de referência e figuras; as referências
+(eixo, sinais, posições) estão nas legendas.
+
+Script: `q3_esforcos_asa.py`. Saídas em `resultados_q3/` e `tex_q3/`.
+
+### 3.1 Hipóteses
+
+| Carga | Como entra |
+|---|---|
+| Sustentação | $L'(y) = q_\infty c_\ell A_{\mathrm{faixa}}/\Delta y$, por faixa do AVL. $\Delta y$ é a largura **projetada em y**: a área do AVL é medida no painel com diedro de 4,5°, então $L' = q_\infty c\,c_\ell/\cos\Gamma$ |
+| Peso estrutural da asa | $W_{asa}/2$ por semi-asa, proporcional à corda, de $y = 0$ até a ponta (inclui o trecho dentro da fuselagem) |
+| Combustível | $W_{fuel}/2$ por semi-asa, proporcional à corda, no tanque do DT: $0 \le y \le 0{,}98\,b/2$ |
+| Motor | concentrado em $y_n = 9{,}92$ m, CG em $x_n + 0{,}5L_n = 22{,}45$ m (como no `weight.py`) |
+| MLG | um por semi-asa, em $y_{mlg} = 6{,}95$ m. **Recolhido em cruzeiro:** a carga entra pelo munhão, na longarina traseira (60% da corda, $x = 28{,}16$ m), e não no $x_{mlg} = 31{,}47$ m do DT, que é a roda baixada e cai no bordo de fuga |
+| Inércia | peso × $n_z = 2{,}5$, para baixo (arfagem constante, sem aceleração angular) |
+
+- **Eixo do torçor:** 40% da corda local, no meio da caixa do tanque
+  (20–60%), que faz o papel das longarinas. O CG da asa (DT: 40% da corda)
+  e o centroide do tanque também ficam a 40%, então **asa e combustível
+  não geram torção**. Constante `EIXO_C`.
+- **Torçor aerodinâmico:** $t = q_\infty c^2 [c_{m,c/4} + 0{,}15\,c_\ell]/\cos\Gamma$
+  (a sustentação atua no $c/4$, 15% da corda à frente do eixo).
+- **Braços das cargas concentradas até o eixo**, medidos na própria
+  estação da carga:
+  - motor 6,04 m **à frente** → −1,40 MN·m (pica);
+  - MLG 1,65 m **atrás** → +0,20 MN·m (cabra). Constante `XMLG_C`.
+- **Integração:** ao longo de $y$, da ponta para a raiz, numa malha de
+  6 400 células (~5 mm). As cargas concentradas entram como degraus.
+  $T(y)$ é o torque que a parte externa transmite pela seção $y$, em torno
+  do eixo local; não é um momento em relação à raiz.
+- **Sinais:** forças para cima positivas, fletor positivo levantando a
+  ponta, torçor positivo cabrando (eixo $+y$ do AVL).
+
+### 3.2 Resultados
+
+| Esforço | Início do cruzeiro | Fim do cruzeiro |
+|---|---|---|
+| Sustentação da semi-asa | 3 068 kN | 2 117 kN |
+| Cortante na raiz ($y = 0$) | **1 217 kN** | **1 230 kN** |
+| Fletor na raiz | **19 350 kN·m** | **18 346 kN·m** |
+| Torçor na raiz | **+767 kN·m** | **+357 kN·m** |
+| Cortante na junção ($y = 2{,}98$ m) | 1 078 kN | 1 056 kN |
+| Fletor na junção | 15 924 kN·m | 14 937 kN·m |
+| Torçor na junção | +666 kN·m | +222 kN·m |
+| Torçor máximo (logo por fora do motor) | +1 180 kN·m | +863 kN·m |
+| Torçor mínimo (logo por dentro do motor) | −221 kN·m | −538 kN·m |
+
+Parcelas na raiz, início do cruzeiro:
+
+| Parcela | Cortante | Fletor | Torçor |
+|---|---|---|---|
+| Aerodinâmica | +3 068 kN | +40 890 kN·m | +1 966 kN·m |
+| Asa estrutural | −443 kN | −5 489 kN·m | 0 |
+| Combustível | −1 053 kN | −12 898 kN·m | 0 |
+| Motor | −232 kN | −2 302 kN·m | −1 402 kN·m |
+| MLG | −122 kN | −851 kN·m | +203 kN·m |
+
+![Cargas, início](resultados_q3/cargas_inicio.png)
+![Cargas, fim](resultados_q3/cargas_fim.png)
+![Esforços](resultados_q3/esforcos_asa.png)
+
+- **Alívio de combustível:** no início do cruzeiro, o combustível tira
+  12,9 MN·m do fletor da raiz. Por isso o fletor do início (mais pesado)
+  fica só 5% acima do do fim, e a cortante na raiz é praticamente a mesma.
+- **Torçor:** troca de sinal entre o MLG e o motor. O degrau no motor
+  (1,40 MN·m) é o maior efeito local e depende do braço de 6 m, que vem da
+  posição da nacele do DT.
+
+### 3.3 Verificações (impressas pelo script)
+
+- AVL refeito idêntico ao item 2: $\Delta C_L$, $\Delta\alpha$,
+  $\Delta c_\ell$ e $\Delta c_m$ = 0.
+- Faixas projetadas cobrem $0 \le y \le b/2$. Folga interna < 0,3 mm
+  (arredondamento da saída do AVL), extremos a 3–4 mm.
+- $\int L'\,dy$ fecha com $L_{asa}/2$ do item 2 a $1\times10^{-4}$.
+- Cortante na raiz = $L/2 - n_z(W_{asa}/2 + W_{fuel}/2 + W_{motor} + W_{mlg})$,
+  exato.
+- $V$, $M$ e $T$ nulos na ponta.
+
+### 3.4 Sensibilidade e pontos em aberto
+
+Cortante e fletor não dependem do eixo do torçor nem do $x$ do trem; só o
+torçor depende.
+
+**1. Eixo do torçor** (trem no bordo de fuga, versão anterior), torçor na
+raiz em kN·m:
+
+| Eixo | Início | Fim |
+|---|---|---|
+| c/4 (25%) | +73 | −394 |
+| 35% | +806 | +377 |
+| 40% | +1 173 | +762 |
+| 45% | +1 539 | +1 147 |
+
+Cada 5% de corda muda o torque aerodinâmico na raiz em ~1 MN·m. Com a
+linha de c/4, a sustentação passa a atuar sobre o eixo, o torque
+aerodinâmico vira só o $c_m$ (de picar) e asa e combustível passam a cabrar.
+
+**2. Posição do trem**, em kN (cortante) e kN·m (fletor e torçor):
+
+| Trem | V raiz início | M raiz início | T raiz início | T raiz fim |
+|---|---|---|---|---|
+| Roda baixada ($x_{mlg}$ do DT, bordo de fuga) | 1 217 | 19 350 | +1 173 | +762 |
+| **Munhão a 60% (adotado)** | 1 217 | 19 350 | **+767** | **+357** |
+| Sem trem na asa (todo na fuselagem) | 1 340 | 20 201 | +565 | +154 |
+
+Tirar o trem da asa aumenta o fletor na raiz em 4,4% (o trem alivia a asa).
+
+**3. Enflechamento.** O eixo a 40% é uma reta da raiz à ponta, com 33,7° de
+enflechamento. Uma carga em cima do eixo enflechado só gera flexão; a
+torção projetada nesse eixo é o mesmo diagrama vezes cos 33,7° = 0,83.
+
+**4. Ficam de fora:** a tração do motor (offset vertical $z_n$), a
+sustentação da nacele (superfície própria no AVL) e o $c_m$ positivo de
+ponta ($\eta > 0{,}92$, artefato da treliça de vórtices, já comentado no
+item 2).
+
+**5. Combustível proporcional à corda**, como pede o roteiro. Proporcional
+ao volume do tanque ($\propto c^2$) concentraria mais combustível na raiz e
+reduziria o alívio no fletor.
+
+### 3.5 Como rodar
+
+```bash
+cd designTool/lab06_cargas
+python q3_esforcos_asa.py         # AVL + figuras + CSV + JSON + tex_q3/item3_resultados.tex
+python q3_esforcos_asa.py --tex   # só refaz o arquivo do relatório a partir do JSON
+```
+
+Depende de `resultados_q2/q2_va_manobra.json` e `strips_*.csv`: rode o
+item 2 antes se ele mudar.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `tex_q3/item3_resultados.tex` | **seção 3 do relatório** (condições de voo, referências, 14 figuras), igual à do Overleaf |
+| `tex_q3/resultados_esforcos/*.png` | as 14 figuras do relatório, uma por grandeza e condição |
+| `resultados_q3/q3_esforcos_asa.json` | hipóteses, cargas, esforços na raiz e junção por parcela, verificações |
+| `resultados_q3/cargas_inicio.csv`, `cargas_fim.csv` | por faixa: $L'$, inércia da asa e do combustível, torçor aerodinâmico [N/m, N·m/m] |
+| `resultados_q3/esforcos_inicio.csv`, `esforcos_fim.csv` | $V$, $M$, $T$ a cada ~5 cm |
+| `resultados_q3/cargas_*.png`, `esforcos_asa.png` | figuras de conferência (painéis combinados) |
