@@ -1,0 +1,8 @@
+
+=== raiz2_cm10_ponta2_cm14: raiz2_cm10 | raiz2_cm10 | ponta2_cm14 | ponta2_cm14 | ponta2_cm14 | ponta2_cm14
+  eps=  0.0  iw=0.69 it=-6.280  CLmax trim=1.1593 livre=1.1776  eta=0.89 CDcr=0.02301 e=0.491 a_cr=-0.01
+  eps= -3.0  iw=1.56 it=-5.079  CLmax trim=1.2590 livre=1.2822  eta=0.86 CDcr=0.02171 e=0.569 a_cr=-0.01
+  eps= -6.0  iw=2.43 it=-3.882  CLmax trim=1.3499 livre=1.3775  eta=0.83 CDcr=0.02122 e=0.620 a_cr=-0.00
+  eps= -9.0  iw=3.30 it=-2.688  CLmax trim=1.4280 livre=1.4593  eta=0.75 CDcr=0.02154 e=0.625 a_cr=-0.00
+  eps=-12.0  iw=4.19 it=-1.490  CLmax trim=1.4585 livre=1.4917  eta=0.54 CDcr=0.02266 e=0.583 a_cr=-0.02
+  -> washout -4.48: CLmax fwd trim=1.3054 livre=1.3307 | aft trim=1.3481 livre=1.3431 | CDcr=0.02137

@@ -1,0 +1,7 @@
+
+=== unico_cm10: unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10
+  eps=  0.0  iw=0.31 it=-5.519  CLmax trim=1.4001 livre=1.4299  eta=0.88 CDcr=0.02232 e=0.533 a_cr=-0.01
+  eps= -3.0  iw=1.18 it=-4.321  CLmax trim=1.4970 livre=1.5311  eta=0.88 CDcr=0.02119 e=0.614 a_cr=-0.01
+  eps= -6.0  iw=2.05 it=-3.128  CLmax trim=1.5915 livre=1.6297  eta=0.88 CDcr=0.02086 e=0.661 a_cr=-0.01
+  eps= -9.0  iw=2.92 it=-1.937  CLmax trim=1.6396 livre=1.6802  eta=0.61 CDcr=0.02134 e=0.656 a_cr=-0.01
+  -> washout 0.00: CLmax fwd trim=1.4001 livre=1.4299 | aft trim=1.4458 livre=1.4422 | CDcr=0.02232

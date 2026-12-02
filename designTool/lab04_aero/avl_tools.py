@@ -141,6 +141,9 @@ def read_fs(path_or_text):
             else:
                 surfaces[cur] = d
 
+    # o AVL nativo de macOS (versao mais nova que o 3.37) acrescenta as
+    # colunas Xle e Zle na tabela; elas sao descartadas para manter FS_COLS
+    com_xle_zle = False
     for line in t.splitlines():
         m = re.match(r'\s*Surface #\s*\d+\s+(\S.*?)\s*$', line)
         if m:
@@ -148,6 +151,11 @@ def read_fs(path_or_text):
             cur, rows = m.group(1).strip(), []
             continue
         f = line.split()
+        if f[:3] == ['j', 'Xle', 'Yle']:
+            com_xle_zle = True
+            continue
+        if com_xle_zle and len(f) >= 4:
+            f = [f[0], f[2]] + f[4:]
         # com cl de faixa proximo de zero o AVL deixa a ultima coluna
         # (C.P.x/c) em branco; a linha vem com uma coluna a menos
         if cur is not None and len(FS_COLS) - 1 <= len(f) <= len(FS_COLS):

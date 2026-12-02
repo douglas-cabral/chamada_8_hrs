@@ -1,0 +1,8 @@
+
+=== lab03_ponta2_cm14: lab03 | lab03 | ponta2_cm14 | ponta2_cm14 | ponta2_cm14 | ponta2_cm14
+  eps=  0.0  iw=3.42 it=-6.837  CLmax trim=0.9882 livre=1.0005  eta=0.89 CDcr=0.02595 e=0.398 a_cr=0.01
+  eps= -3.0  iw=4.31 it=-5.624  CLmax trim=1.0931 livre=1.1108  eta=0.88 CDcr=0.02335 e=0.492 a_cr=-0.01
+  eps= -6.0  iw=5.17 it=-4.423  CLmax trim=1.1914 livre=1.2142  eta=0.86 CDcr=0.02155 e=0.596 a_cr=0.01
+  eps= -9.0  iw=6.05 it=-3.224  CLmax trim=1.2807 livre=1.3079  eta=0.83 CDcr=0.02057 e=0.687 a_cr=0.01
+  eps=-12.0  iw=6.92 it=-2.028  CLmax trim=1.3308 livre=1.3608  eta=0.47 CDcr=0.02040 e=0.734 a_cr=0.02
+  -> washout -10.40: CLmax fwd trim=1.3182 livre=1.3473 | aft trim=1.3614 livre=1.3596 | CDcr=0.02039

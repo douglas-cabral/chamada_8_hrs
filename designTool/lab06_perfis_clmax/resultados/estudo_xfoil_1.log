@@ -1,0 +1,14 @@
+
+=== lab03: lab03 | lab03 | lab03 | lab03 | lab03 | lab03
+  eps=  0.0  iw=4.67 it=-3.386  CLmax trim=0.8480 livre=0.8578  eta=0.89 CDcr=0.02083 e=0.666 a_cr=0.02
+  eps= -3.0  iw=5.56 it=-2.190  CLmax trim=0.9495 livre=0.9648  eta=0.85 CDcr=0.02021 e=0.749 a_cr=0.01
+  eps= -6.0  iw=6.43 it=-1.001  CLmax trim=1.0343 livre=1.0543  eta=0.77 CDcr=0.02037 e=0.773 a_cr=0.01
+  eps= -9.0  iw=7.30 it=+0.186  CLmax trim=1.0712 livre=1.0935  eta=0.54 CDcr=0.02133 e=0.726 a_cr=0.01
+  -> nao atinge 1.3040 na faixa varrida (max 1.0712)
+
+=== unico_cm10: unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10 | unico_cm10
+  eps=  0.0  iw=0.31 it=-5.519  CLmax trim=1.3447 livre=1.3723  eta=0.88 CDcr=0.02232 e=0.533 a_cr=-0.01
+  eps= -3.0  iw=1.18 it=-4.321  CLmax trim=1.4417 livre=1.4738  eta=0.88 CDcr=0.02119 e=0.614 a_cr=-0.01
+  eps= -6.0  iw=2.05 it=-3.128  CLmax trim=1.5369 livre=1.5733  eta=0.88 CDcr=0.02086 e=0.661 a_cr=-0.01
+  eps= -9.0  iw=2.92 it=-1.937  CLmax trim=1.6298 livre=1.6701  eta=0.88 CDcr=0.02134 e=0.656 a_cr=-0.01
+  -> washout 0.00: CLmax fwd trim=1.3447 livre=1.3723 | aft trim=1.3887 livre=1.3847 | CDcr=0.02232

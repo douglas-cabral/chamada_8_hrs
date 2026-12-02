@@ -1,0 +1,14 @@
+
+=== raiz_cm06_ponta_cm14: raiz_cm06 | raiz_cm06 | ponta_cm14 | ponta_cm14 | ponta_cm14 | ponta_cm14
+  eps=  0.0  iw=0.81 it=-6.303  CLmax trim=1.5102 livre=1.5436  eta=0.89 CDcr=0.02379 e=0.465 a_cr=-0.01
+  eps= -3.0  iw=1.69 it=-5.099  CLmax trim=1.6101 livre=1.6478  eta=0.88 CDcr=0.02194 e=0.559 a_cr=-0.01
+  eps= -6.0  iw=2.56 it=-3.901  CLmax trim=1.7031 livre=1.7446  eta=0.86 CDcr=0.02091 e=0.641 a_cr=-0.01
+  eps= -9.0  iw=3.43 it=-2.705  CLmax trim=1.7896 livre=1.8344  eta=0.85 CDcr=0.02069 e=0.685 a_cr=-0.00
+  -> washout 0.00: CLmax fwd trim=1.5102 livre=1.5436 | aft trim=1.5592 livre=1.5557 | CDcr=0.02379
+
+=== raiz_cm06_ponta_cm10: raiz_cm06 | raiz_cm06 | ponta_cm10 | ponta_cm10 | ponta_cm10 | ponta_cm10
+  eps=  0.0  iw=1.05 it=-5.607  CLmax trim=1.4285 livre=1.4598  eta=0.63 CDcr=0.02274 e=0.515 a_cr=-0.01
+  eps= -3.0  iw=1.92 it=-4.408  CLmax trim=1.4693 livre=1.5029  eta=0.63 CDcr=0.02129 e=0.608 a_cr=-0.01
+  eps= -6.0  iw=2.79 it=-3.213  CLmax trim=1.5091 livre=1.5449  eta=0.63 CDcr=0.02065 e=0.677 a_cr=-0.01
+  eps= -9.0  iw=3.66 it=-2.021  CLmax trim=1.5484 livre=1.5863  eta=0.63 CDcr=0.02081 e=0.695 a_cr=-0.00
+  -> washout 0.00: CLmax fwd trim=1.4285 livre=1.4598 | aft trim=1.4752 livre=1.4721 | CDcr=0.02274
