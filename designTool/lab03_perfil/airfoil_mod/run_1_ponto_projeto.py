@@ -39,9 +39,10 @@ def fmt_kgf(x):
     return r'\,'.join(reversed(grupos)) + '{,}' + frac
 
 
-def run():
-    airplane = {'inputs': copy.deepcopy(standard_airplane('my_airplane')['inputs'])}
-    analyze(airplane, print_log=False, plot=False)
+def run(airplane=None):
+    if airplane is None:
+        airplane = {'inputs': copy.deepcopy(standard_airplane('my_airplane')['inputs'])}
+        analyze(airplane, print_log=False, plot=False)
     for _ in range(N_REFINE):
         airplane['inputs']['W0_guess'] = airplane['thrust_matching']['W0']
         analyze(airplane, print_log=False, plot=False)

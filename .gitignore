@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Pastas de trabalho recriadas a cada execucao (AVL, XFOIL, Euler)
+_avl_tmp/
+_xfoil_tmp/
+_euler_tmp/
+
+# Arvore achatada montada pelos compila.py dos labs
+build/
+
+# MATLAB / Simulink: caches e backups gerados automaticamente
+*.asv
+*.slxc
+*.slx.r20*
+slprj/
+.MATLABDriveTag
+
+# Copia identica de AVL_package/avl337.exe (o historico nao roda mais)
+designTool/_historico/lab06_perfis_clmax/avl_modelos/avl337.exe

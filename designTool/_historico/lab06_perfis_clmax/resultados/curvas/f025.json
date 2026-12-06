@@ -1,0 +1,78 @@
+{
+  "nome": "f025",
+  "mach": 0.25274924699440315,
+  "casos": [
+    {
+      "clmax": 1.7864,
+      "alpha_clmax": 18.25,
+      "cla_per_rad": 6.152836479377912,
+      "alpha_zl": -1.0810973661386776,
+      "cm0": -0.0513,
+      "stall_captured": true,
+      "n": 103,
+      "Re": 11653405.330909127,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    },
+    {
+      "clmax": 1.8634,
+      "alpha_clmax": 18.5,
+      "cla_per_rad": 6.29347352806864,
+      "alpha_zl": -1.0700167823166538,
+      "cm0": -0.0518,
+      "stall_captured": true,
+      "n": 99,
+      "Re": 17441736.17677479,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    },
+    {
+      "clmax": 1.9257,
+      "alpha_clmax": 19.25,
+      "cla_per_rad": 6.371004009259488,
+      "alpha_zl": -1.0676360565106824,
+      "cm0": -0.0522,
+      "stall_captured": true,
+      "n": 103,
+      "Re": 23255648.235699717,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    },
+    {
+      "clmax": 1.9713,
+      "alpha_clmax": 19.25,
+      "cla_per_rad": 6.414711895152413,
+      "alpha_zl": -1.0700105957249317,
+      "cm0": -0.0524,
+      "stall_captured": true,
+      "n": 102,
+      "Re": 29069560.294624645,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    },
+    {
+      "clmax": 2.0335,
+      "alpha_clmax": 19.75,
+      "cla_per_rad": 6.46111024209144,
+      "alpha_zl": -1.0787668553245873,
+      "cm0": -0.0529,
+      "stall_captured": true,
+      "n": 101,
+      "Re": 40139830.2460236,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    },
+    {
+      "clmax": 2.1034,
+      "alpha_clmax": 20.0,
+      "cla_per_rad": 6.515456087198012,
+      "alpha_zl": -1.0841362122627853,
+      "cm0": -0.0533,
+      "stall_captured": true,
+      "n": 96,
+      "Re": 58267608.045751534,
+      "mach": 0.25274924699440315,
+      "cl_sonico": NaN
+    }
+  ]
+}

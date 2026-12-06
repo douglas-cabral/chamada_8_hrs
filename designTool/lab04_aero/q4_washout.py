@@ -1,44 +1,3 @@
-'''
-PRJ-23 Lab 04 - Estudo de torcao geometrica (washout) da asa.
-
-O item 4 mostrou que, com torcao nula, a secao critica cai em eta = 0,91 --
-dentro da faixa do aileron -- e que o C_Lmax de asa limpa fica bem abaixo do
-que o designTool supoe. Este script quantifica o remedio classico: torcao
-linear de 0 graus na raiz a TWIST graus na ponta, varrida em varios valores.
-
-Para cada washout o estudo refaz a cadeia inteira, e nao so o item 4:
-
-  1. reajusta a incidencia de empenagem i_t (item 3), porque a torcao muda o
-     angulo de sustentacao nula e o momento da asa; manter o i_t antigo
-     misturaria o efeito do washout com um erro de trimagem;
-  2. le, no ponto de projeto de cruzeiro, o C_D, o fator de Oswald e a
-     eficiencia L/D com esse i_t (insumo do item 5);
-  3. refaz o metodo da secao critica em baixa velocidade, nos quatro casos do
-     item 4, obtendo alpha_max, C_Lmax, delta_e e a estacao do estol.
-
-O criterio de escolha e o requisito de decolagem do proprio designTool
-(performance.py): a pista de s_TO exige
-
-    C_Lmax,TO >= 0,2387 (W_0/S_w) / (sigma (T_0/W_0) s_TO),
-
-e o C_Lmax de decolagem e estimado como o C_Lmax de asa limpa medido aqui mais
-o incremento de flap e slat do Raymer que o designTool ja calcula. A regra e:
-escolhe-se a menor torcao que atenda o requisito com a margem MARGEM; se
-nenhuma atender, a menor que atenda o requisito sem margem; se ainda assim
-nenhuma atender, a maior torcao varrida. O que valeu fica registrado no JSON.
-
-Custo: o alpha de estol sai de um modelo linear montado com duas corridas
-(alpha = 0 e 12 graus) e e depois corrigido por Newton sobre o resultado real
-do AVL, porque o AVL nao e exatamente linear em alpha -- a direcao da corrente
-livre gira com o angulo de ataque. O desvio entre o modelo linear e o valor
-convergido e reportado.
-
-Uso (a partir desta pasta):
-    python q4_washout.py           # roda o AVL e grava tudo  (~30 min)
-    python q4_washout.py --tex     # refaz so CSV/tabelas/figuras
-Saidas: resultados_washout/ e tex_washout/
-'''
-
 import csv
 import json
 import os
@@ -58,15 +17,19 @@ for p in (LAB, os.path.abspath(os.path.join(LAB, '..')),
 
 import avl_tools as at                     # noqa: E402
 import ponto_projeto as pj                 # noqa: E402
-import xfoil_perfil as xp                  # noqa: E402
 import opt_common as oc                    # noqa: E402
+from asa_padrao.clmax import clmax_de_Re   # noqa: E402
 from designTool.aerodynamics import aerodynamics    # noqa: E402
 from designTool.auxiliary import atmosphere         # noqa: E402
 
 OUT = os.path.join(LAB, 'resultados_washout')
 TEX = os.path.join(LAB, 'tex_washout')
 
-WASHOUTS = [0.0, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0]
+WASHOUTS = [0.0, -1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0, -9.0, -10.0]
+# Criterio do projeto final (asa do Hype): menor washout com C_Lmax de asa
+# limpa >= C_Lmax limpo do designTool (1,304, o do dimensionamento e do V-n),
+# limitado a WASHOUT_MAX. O requisito de decolagem fica como verificacao.
+WASHOUT_MAX = -9.0             # torcao maxima admitida na ponta [deg]
 MARGEM = 0.05                  # margem exigida sobre o requisito de decolagem
 CASOS = [('fwd_livre', 'fwd', False, 'CG dianteiro, sem trimagem'),
          ('fwd_trim',  'fwd', True,  'CG dianteiro, com trimagem'),
@@ -85,11 +48,6 @@ TOL_RAZAO = 2e-4               # tolerancia em max(cl/cl_max) = 1
 # ------------------------------------------------------------- geracao do avl
 
 def escreve_avl(origem, destino, twist_tip, b2):
-    '''Copia um .avl aplicando torcao linear de 0 na raiz a twist_tip na ponta.
-
-    So mexe no campo Ainc das secoes da superficie Wing; empenagens, nacele,
-    fuselagem, Xref e CDp ficam intactos.
-    '''
     linhas = open(os.path.join(at.AVLDIR, origem),
                   encoding='utf-8').read().splitlines()
     saida, surf, k = [], None, 0
@@ -118,10 +76,6 @@ def escreve_avl(origem, destino, twist_tip, b2):
 # --------------------------------------------------------------- nucleo AVL
 
 def resolve_it(arq, mach, CL, tag):
-    '''i_t que anula o profundor no ponto de projeto (item 3, por secante).
-
-    Como o AVL e linear, dois pontos bastam: delta_e(i_t) e uma reta.
-    '''
     des = []
     for n, it in enumerate(IT_SONDA):
         r = at.run_cases(arq, mach, [{'CL': CL, 'trim': True}], it=it,
@@ -132,7 +86,6 @@ def resolve_it(arq, mach, CL, tag):
 
 
 def modelo_linear(p0, p1, lim):
-    '''cl_norm(y, alpha)/cl_max a partir de duas corridas do AVL.'''
     w0, w1 = at.wing_strips(p0['fs']), at.wing_strips(p1['fs'])
     a0, a1 = A_SONDA
     A = w0['cl_norm']/lim
@@ -143,11 +96,6 @@ def modelo_linear(p0, p1, lim):
 
 
 def torcao_para(ws, cl, alvo):
-    '''Torcao que entrega um dado C_Lmax de asa limpa.
-
-    Dentro da faixa varrida usa interpolacao; fora dela, a reta de minimos
-    quadrados ajustada a C_Lmax(eps_t), que e quase exatamente linear.
-    '''
     ws, cl = np.asarray(ws, dtype=float), np.asarray(cl, dtype=float)
     o = np.argsort(cl)
     if cl.min() <= alvo <= cl.max():
@@ -157,7 +105,6 @@ def torcao_para(ws, cl, alvo):
 
 
 def alpha_do_estol(raz):
-    '''Alpha em que max_y(cl/cl_max) cruza a unidade.'''
     if raz[0] >= 1.0:
         raise RuntimeError('ja estolado em alpha=%.2f' % A_GRADE[0])
     if raz[-1] <= 1.0:
@@ -168,7 +115,6 @@ def alpha_do_estol(raz):
 
 
 def analisa(arq, cg, mach_cr, CL_proj, mach_bv, clmax_fn, Re_m, b2, tag):
-    '''Cadeia completa de um arquivo .avl: i_t, cruzeiro e estol.'''
     it = resolve_it(arq, mach_cr, CL_proj, tag)
     cr = at.run_cases(arq, mach_cr, [{'CL': CL_proj, 'trim': True}], it=it,
                       tag=tag + '_cr')[0]
@@ -190,9 +136,7 @@ def analisa(arq, cg, mach_cr, CL_proj, mach_bv, clmax_fn, Re_m, b2, tag):
         incl[nome] = float(np.interp(a + 0.25, A_GRADE, raz)
                            - np.interp(a - 0.25, A_GRADE, raz))/0.5
 
-    # o AVL nao e exatamente linear em alpha (a direcao da corrente livre gira
-    # com o angulo de ataque), entao o alpha previsto pelo modelo e so o chute
-    # inicial de um Newton sobre o resultado real do AVL
+   
     alpha = {n: prev[n][0] for n in prev}
     for k in range(N_ITER):
         conf = at.run_cases(arq, mach_bv,
@@ -235,12 +179,6 @@ def analisa(arq, cg, mach_cr, CL_proj, mach_bv, clmax_fn, Re_m, b2, tag):
 
 
 def polares(w, pp, caso, b2, n_pontos=28, CL_min=-0.5):
-    '''Polares completas do item 5 para um washout, no ponto de projeto.
-
-    As polares de torcao nula sao lidas de resultados_q5/, gravadas pelo
-    q5_polares.py, para que a comparacao seja com o resultado oficial do
-    item 5 e nao com uma segunda corrida.
-    '''
     saida = {'washout_deg': float(w), 'casos': {}}
     try:
         for cg in ('fwd', 'aft'):
@@ -286,21 +224,26 @@ def polares(w, pp, caso, b2, n_pontos=28, CL_min=-0.5):
                        saida['ajuste']['CD_alpha_por_rad'],
                        saida['ajuste']['CD_alpha2_por_rad2'],
                        saida['ajuste']['r2']))
-
-    ref = os.path.join(LAB, 'resultados_q5', 'q5_polares.json')
-    if os.path.exists(ref):
-        with open(ref, encoding='utf-8') as f:
-            q5 = json.load(f)
-        saida['referencia_q5'] = {
-            'polares': {k: {kk: q5['polares'][k][kk] for kk in
-                            ('CL', 'CD', 'alpha', 'delta_e', 'CLmax',
-                             'CD_projeto', 'alpha_projeto',
-                             'delta_e_projeto')}
-                        for k in q5['polares']},
-            'ajuste': q5['ajuste_quadratico'],
-            'CD_designTool': q5['CD_designTool_no_ponto'],
-            'polar_designTool': q5['polar_designTool']}
     return saida
+
+
+def referencia_reta(pol_reta):
+    '''Polar da asa sem torcao, no formato usado nas figuras e tabelas.
+
+    A polar do designTool vem do item 5 (nao depende da asa do AVL).
+    '''
+    ref = {'polares': {k: {kk: v[kk] for kk in
+                           ('CL', 'CD', 'alpha', 'delta_e', 'CLmax',
+                            'CD_projeto', 'alpha_projeto', 'delta_e_projeto')}
+                       for k, v in pol_reta['casos'].items()},
+           'ajuste': pol_reta['ajuste']}
+    q5 = os.path.join(LAB, 'resultados_q5', 'q5_polares.json')
+    if os.path.exists(q5):
+        with open(q5, encoding='utf-8') as f:
+            d = json.load(f)
+        ref['CD_designTool'] = d['CD_designTool_no_ponto']
+        ref['polar_designTool'] = d['polar_designTool']
+    return ref
 
 
 # ------------------------------------------------------------------ calculo
@@ -348,7 +291,7 @@ def calcula():
     bv = pj.condicao_baixa_velocidade(ap)
     b2 = 0.5*G['b_w']
     Re_m = bv['Re_por_metro']
-    _, clmax_fn = xp.carrega(mach=bv['M'], plano='corrente')
+    clmax_fn = clmax_de_Re(bv['Re_por_metro'])
     req = requisitos(ap)
 
     print('Requisitos do designTool:')
@@ -409,29 +352,36 @@ def calcula():
     cl = np.array([casos[str(w)][CASO_CRITICO]['CLmax'] for w in WASHOUTS])
     o = np.argsort(-ws)          # do menos torcido ao mais torcido: cl cresce
 
-    atende_alvo = [w for w in WASHOUTS
-                   if casos[str(w)][CASO_CRITICO]['CLmax'] >= req['clean_alvo']]
-    atende_req = [w for w in WASHOUTS
-                  if casos[str(w)][CASO_CRITICO]['CLmax'] >= req['clean_nec_TO']]
-    if atende_alvo:
-        escolha, regra = max(atende_alvo), 'requisito de decolagem com margem'
-    elif atende_req:
-        escolha, regra = max(atende_req), 'requisito de decolagem sem margem'
+    atende_dt = [w for w in WASHOUTS if w >= WASHOUT_MAX - 1e-9 and
+                 casos[str(w)][CASO_CRITICO]['CLmax'] >= req['CLmax_clean_DT']]
+    if atende_dt:
+        escolha = max(atende_dt)
+        regra = ('menor washout com C_Lmax >= C_Lmax limpo do designTool '
+                 '(%.3f)' % req['CLmax_clean_DT'])
     else:
-        escolha, regra = min(WASHOUTS), 'maior torcao varrida (requisito nao atendido)'
+        escolha = WASHOUT_MAX
+        regra = ('limite de %+.0f deg (C_Lmax do designTool nao atingido)'
+                 % WASHOUT_MAX)
 
     print('washout escolhido: %+.1f deg  (%s)' % (escolha, regra))
-    print('  torcao continua que zera a folga: %.2f deg; com %.0f%% de margem: '
-          '%.2f deg' % (torcao_para(ws, cl, req['clean_nec_TO']), 100*MARGEM,
-                        torcao_para(ws, cl, req['clean_alvo'])))
+    print('  torcao continua que atinge o C_Lmax do designTool: %.2f deg'
+          % torcao_para(ws, cl, req['CLmax_clean_DT']))
+    print('  verificacao da decolagem: torcao continua que zera a folga: '
+          '%.2f deg; com %.0f%% de margem: %.2f deg'
+          % (torcao_para(ws, cl, req['clean_nec_TO']), 100*MARGEM,
+             torcao_para(ws, cl, req['clean_alvo'])))
 
-    print('\nPolares do item 5 com o washout escolhido:')
+    print('\nPolares com o washout escolhido (asa final):')
     pol = polares(escolha, pp, casos[str(escolha)], b2)
+    print('\nPolares da asa sem torcao (referencia):')
+    pol_reta = polares(0.0, pp, casos[str(0.0)], b2)
+    pol['referencia_reta'] = referencia_reta(pol_reta)
 
     return {'ponto_projeto': pp, 'baixa_velocidade': bv, 'requisitos': req,
-            'washouts': WASHOUTS, 'casos': casos,
+            'washouts': WASHOUTS, 'washout_max': WASHOUT_MAX, 'casos': casos,
             'caso_critico': CASO_CRITICO,
             'escolha_deg': float(escolha), 'regra_escolha': regra,
+            'polares_reta': pol_reta,
             'erro_linearidade': float(erro),
             'folga_convergencia': float(folga),
             'polares': pol,
@@ -561,18 +511,24 @@ def escreve_saidas(dados):
         a.plot(ws, [casos[str(w)][nome]['CLmax'] for w in ws], 'o-', ms=4,
                lw=1.6, label=rot)
     a.axhline(req['clean_nec_TO'], color='k', ls='--', lw=1.3)
-    a.annotate('necessario para decolar', (ws[-1], req['clean_nec_TO']),
+    a.annotate('necessário para decolar', (ws[-1], req['clean_nec_TO']),
                xytext=(4, 4), textcoords='offset points', fontsize=8)
     a.axhline(req['clean_alvo'], color='0.45', ls=':', lw=1.3)
     a.annotate('com %.0f%% de margem' % (100*req['margem']),
                (ws[-1], req['clean_alvo']), xytext=(4, -11),
                textcoords='offset points', fontsize=8, color='0.35')
+    a.axhline(req['CLmax_clean_DT'], color='tab:green', ls='-.', lw=1.3)
+    a.annotate(r'$C_{L\,max}$ do designTool (alvo)',
+               (ws[0], req['CLmax_clean_DT']), xytext=(-4, 4), ha='right',
+               textcoords='offset points', fontsize=8, color='tab:green')
     a.axvline(esc, color='tab:green', lw=1.2, alpha=0.6)
     a.set_xlabel(r'torção na ponta $\varepsilon_t$ [graus]')
     a.set_ylabel(r'$C_{L\,max}$ de asa limpa')
     a.set_title(r'(a) $C_{L\,max}$ vs. washout', fontsize=10)
     a.grid(alpha=0.3)
-    a.legend(fontsize=7.5, loc='lower left')
+    lo, hi = a.get_ylim()                   # folga no topo para a legenda
+    a.set_ylim(lo, hi + 0.25 * (hi - lo))
+    a.legend(fontsize=7.5, loc='upper right')
 
     a = axs[1]
     a.plot(ws, [casos[str(w)][crit]['eta_estol'] for w in ws], 'o-',
@@ -628,7 +584,10 @@ def escreve_saidas(dados):
                np.interp(d['eta_estol'], d['dist']['eta'],
                          d['dist']['cl_norm']), 'o', color=cor, ms=8,
                mfc='white', mew=1.7)
-    a.set_ylim(0, 1.95)
+    # teto pelos dados: com os perfis da asa do Hype o cl passa de 2,0
+    ytop = max([max(d0['clmax_lim'])] +
+               [max(casos[str(w)][crit]['dist']['cl_norm']) for w in mostrar])
+    a.set_ylim(0, max(1.95, 1.08*ytop))
     a.set_ylabel(r'$c_\ell$ no plano normal')
     a.set_title('distribuição de sustentação no estol', fontsize=10)
     a = axs[1]
@@ -657,7 +616,7 @@ def escreve_saidas(dados):
     pol = dados.get('polares')
     ajq5 = None
     if pol:
-        ref = pol.get('referencia_q5')
+        ref = pol.get('referencia_reta')
         aj = pol['ajuste']
         ajq5 = ref['ajuste'] if ref else None
 
@@ -725,7 +684,8 @@ def escreve_saidas(dados):
                 r = ref['polares'][nome]
                 a.plot(r['CD'], r['CL'], color='tab:red', lw=1.3, alpha=0.55)
             a.plot(d['CD'], d['CL'], color='tab:blue', lw=1.3, alpha=0.55)
-        a.plot([], [], color='tab:red', lw=2.0, label='sem torção (item 5)')
+        a.plot([], [], color='tab:red', lw=2.0,
+               label=r'sem torção ($\varepsilon_t = 0^\circ$)')
         a.plot([], [], color='tab:blue', lw=2.0,
                label=r'$\varepsilon_t = %+.0f^\circ$' % esc)
         a.axhline(CLp, color='0.25', lw=0.9, ls='--')
@@ -768,6 +728,9 @@ def escreve_saidas(dados):
            'woEscAbs': '%.0f' % abs(esc),
            'woCont': '%.1f' % w_req,
            'woContAlvo': '%.1f' % w_alvo,
+           'woContDT': '%.1f' % torcao_para(ws, cl_crit,
+                                            req['CLmax_clean_DT']),
+           'woLimite': '%+.0f' % dados.get('washout_max', WASHOUT_MAX),
            'woRegra': dados['regra_escolha'],
            'woMargem': '%.0f' % (100*req['margem']),
            'woLista': ', '.join('$%+.0f^\\circ$' % w for w in ws),

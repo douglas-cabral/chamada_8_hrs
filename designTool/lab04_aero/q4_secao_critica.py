@@ -1,59 +1,3 @@
-'''
-PRJ-23 Lab 04 - Item 2.4: metodo da secao critica.
-
-Determina o CLmax de asa limpa em baixa velocidade para as duas posicoes de CG,
-com e sem a restricao de trimagem, e grava as distribuicoes de sustentacao na
-condicao de estol.
-
-Condicao de voo
----------------
-V2 = 1,2 Vs de decolagem no nivel do mar (M = 0,25, Re_MAC = 4,0e7). E o mesmo
-par Re/M em que o cl_max do perfil foi levantado no XFOIL durante o Lab 03, de
-modo que o limite usado aqui e o mesmo daquele relatorio. Todas as superficies
-de alta sustentacao ficam neutras (asa limpa); o unico comando ativo e o
-profundor, nos casos trimados.
-
-Criterio de estol
------------------
-O comando fs do AVL devolve, faixa por faixa, duas colunas de coeficiente de
-sustentacao da secao:
-
-  cl       : referido a corda da corrente livre e a pressao dinamica do
-             escoamento livre;
-  cl_norm  : o mesmo carregamento referido ao plano normal ao bordo de ataque,
-             isto e, cl_norm = cl/cos^2(Lambda) (verificado numericamente: a
-             razao entre as colunas e praticamente constante ao longo da
-             envergadura, ~1,500, contra 1/cos^2(35,2 graus) = 1,4975; a
-             diferenca de 0,2% vem do diedro).
-
-O roteiro do enunciado (passo 14 da Tab. 3) manda comparar cl_norm com o cl_max
-do perfil, e e esse o criterio adotado como resultado oficial. Como a leitura
-do limite muda bastante o CLmax, o script avalia tres criterios e reporta os
-tres:
-
-  roteiro   cl_norm  x  cl_max do perfil da corrente livre, no Re local
-            (resultado oficial);
-  normal    cl_norm  x  cl_max do perfil do plano normal (t/c esticado por
-            1/cos(Lambda)) em M_n = M cos(Lambda) e Re_n = Re cos(Lambda) - a
-            versao internamente coerente da teoria de enflechamento simples;
-  corrente  cl       x  cl_max do perfil da corrente livre, no Re local -
-            leitura sem correcao de enflechamento, que serve de limite superior.
-
-Em todos eles o cl_max do perfil varia com a envergadura, porque a corda cai de
-10,02 m na raiz a 2,00 m na ponta (Re local variando por um fator de 5).
-
-Implementacao
--------------
-Para cada caso roda-se uma unica sessao do AVL com uma varredura de alpha de
-4 a 20 graus; a razao max(cl/cl_max) e interpolada linearmente para achar o
-alpha de estol de cada criterio, e o AVL e reexecutado nesse alpha para ler
-CLmax e delta_e.
-
-Uso (a partir desta pasta):
-    python q4_secao_critica.py           # roda o AVL e grava tudo
-    python q4_secao_critica.py --tex     # refaz so CSV/tabelas/figuras
-'''
-
 import csv
 import json
 import os
@@ -75,6 +19,7 @@ import avl_tools as at                     # noqa: E402
 import ponto_projeto as pj                 # noqa: E402
 import xfoil_perfil as xp                  # noqa: E402
 import opt_common as oc                    # noqa: E402
+from asa_padrao.clmax import clmax_de_Re, tabela as tabela_asa  # noqa: E402
 
 RESCOM = os.path.join(LAB, 'resultados_comum')
 OUT = os.path.join(LAB, 'resultados_q4')
@@ -85,24 +30,20 @@ CASOS = [('fwd_livre', 'fwd', False, 'CG dianteiro, sem trimagem'),
          ('aft_livre', 'aft', False, 'CG traseiro, sem trimagem'),
          ('aft_trim',  'aft', True,  'CG traseiro, com trimagem')]
 
-# criterio -> (coluna do fs, plano do cl_max, fator sobre o Re local)
-# fator None significa cos(Lambda)
+
 CRITERIOS = {'roteiro':  ('cl_norm', 'corrente', 1.0),
              'normal':   ('cl_norm', 'normal',   None),
              'corrente': ('cl',      'corrente', 1.0)}
 CRIT_OFICIAL = 'roteiro'
 
-# Varredura para localizar o estol. Atencao: com o cartao ANGLE da asa, o alpha
-# do AVL e o angulo da FUSELAGEM; a asa ve alpha + i_w. O teto precisa cobrir
-# tambem o criterio 'corrente', que exige cl (e nao cl_norm) chegar ao cl_max do
-# perfil e por isso so estola bem mais tarde.
-ALPHAS = np.arange(0.0, 18.01, 0.5)
+# Ate 25 deg: com os perfis da asa do Hype o criterio 'corrente' (cl sem
+# correcao de enflechamento, limite superior) so estola acima de 18 deg.
+ALPHAS = np.arange(0.0, 25.01, 0.5)
 
 
 # ------------------------------------------------------------------ utilidades
 
 def razao_max(res, clmax_fn, Re_por_metro, coluna, fator_Re):
-    '''max(coluna/cl_max) e a estacao critica de um resultado do AVL.'''
     w = at.wing_strips(res['fs'])
     lim = np.asarray(clmax_fn(Re_por_metro*fator_Re*w['Chord']), dtype=float)
     raz = w[coluna]/lim
@@ -111,7 +52,6 @@ def razao_max(res, clmax_fn, Re_por_metro, coluna, fator_Re):
 
 
 def alpha_do_estol(alphas, razoes):
-    '''Alpha em que max(cl/cl_max) cruza 1, por interpolacao linear.'''
     r = np.asarray(razoes, dtype=float)
     if r[0] >= 1.0:
         raise RuntimeError('ja estolado em alpha=%.2f (razao=%.4f)'
@@ -128,19 +68,18 @@ def alpha_do_estol(alphas, razoes):
 # ------------------------------------------------------------------ calculo
 
 def calcula():
-    '''Roda o AVL e devolve o dicionario completo de resultados.'''
     ap = oc.run_designTool(oc.get_baseline())
     I, G = ap['inputs'], ap['geometry']
     pp = pj.ponto_projeto(ap)
     bv = pj.condicao_baixa_velocidade(ap)
     cosL = float(np.cos(I['sweep_w']))
-    its = pj.incidencias_eh()        # item 3 (resultados_q3/)
-    iw = pj.angulo_asa()
+    its = pj.incidencias_eh()       
+    iw = pj.angulo_asa('fwd.avl')
 
     clmax = {}
-    for plano in ('corrente', 'normal'):
-        mach = bv['M'] if plano == 'corrente' else bv['M']*cosL
-        clmax[plano] = xp.carrega(mach=mach, plano=plano)
+    clmax['corrente'] = ({'perfil': 'asa_padrao'},
+                         clmax_de_Re(bv['Re_por_metro']))
+    clmax['normal'] = xp.carrega(mach=bv['M']*cosL, plano='normal')
 
     b2 = 0.5*pp['bref']
     print('Baixa velocidade: V2=%.2f m/s  M=%.4f  Re/m=%.4e  cos(Lambda)=%.4f'
@@ -156,7 +95,7 @@ def calcula():
     res = {}
     for nome, cg, trim, rotulo in CASOS:
         it = its[cg]['it_deg']
-        arq = its[cg]['arquivo']
+        arq = pj.avl_lab04(its[cg]['arquivo'])
         varre = at.run_cases(
             arq, bv['M'], [{'alpha': float(a), 'trim': trim} for a in ALPHAS],
             it=it, tag='sw_' + nome)
@@ -221,6 +160,17 @@ def escreve_saidas(dados):
     ctl = dados['controles']
     cosL = dados['cos_sweep']
     dcl = dados['clmax_perfil']
+    if 'casos' not in dcl['corrente']:
+        # Asa padrao (perfis do Hype): nao ha cache do XFOIL como no perfil
+        # do Lab 03. Amostra a curva cl_max(Re) de asa_padrao/clmax.py (a
+        # mesma usada no criterio) nas cordas das tabelas de parametros.json.
+        fn_c = clmax_de_Re(bv['Re_por_metro'])
+        tab = tabela_asa()['clmax_xfoil']
+        cordas = sorted({float(c) for t in tab.values() for c in t['corda_m']})
+        dcl['corrente']['casos'] = [
+            {'Re': bv['Re_por_metro']*c,
+             'clmax': float(fn_c(bv['Re_por_metro']*c)[0]),
+             'alpha_clmax': None} for c in cordas]
     b2 = 0.5*pp['bref']
 
     with open(os.path.join(OUT, 'q4_secao_critica.json'), 'w',
@@ -314,9 +264,11 @@ def escreve_saidas(dados):
         for c in sorted(dcl['corrente']['casos'], key=lambda c: -c['Re']):
             corda = c['Re']/bv['Re_por_metro']
             eta = (geo['cr_w'] - corda)/(geo['cr_w'] - geo['ct_w'])
-            f.write('%.2f & %.2f & %.2f & %.3f & %.2f \\\\\n'
+            a_cl = ('--' if c.get('alpha_clmax') is None
+                    else '%.2f' % c['alpha_clmax'])
+            f.write('%.2f & %.2f & %.2f & %.3f & %s \\\\\n'
                     % (corda, min(max(eta, 0.0), 1.0), c['Re']/1e7,
-                       c['clmax'], c['alpha_clmax']))
+                       c['clmax'], a_cl))
         f.write('\\bottomrule\n\\end{tabular}\n')
 
     # ---- figuras
@@ -328,8 +280,6 @@ def escreve_saidas(dados):
         d0 = res[cg + '_livre']['dist']
         ax.plot(np.array(d0['y'])/b2, d0['clmax_lim'], 'k--', lw=1.9,
                 label=r'limite $c_{\ell\,max}(Re_{local})$ do perfil')
-        # as duas curvas quase coincidem: a nao trimada vai grossa por baixo e
-        # a trimada tracejada por cima, para que as duas fiquem visiveis
         for nome, lw, ls in ((cg + '_livre', 3.4, '-'),
                              (cg + '_trim', 1.8, '--')):
             c = res[nome]
@@ -351,7 +301,11 @@ def escreve_saidas(dados):
                         res[cg + '_livre']['Xref'],
                         res[cg + '_livre']['it_deg']), fontsize=10)
         ax.set_xlim(0, 1)
-        ax.set_ylim(0, 1.95)
+        # teto pelos dados: com os perfis da asa do Hype o cl passa de 2,0
+        ytop = max([max(d0['clmax_lim'])] +
+                   [max(res[n]['dist']['cl_norm'])
+                    for n in (cg + '_livre', cg + '_trim')])
+        ax.set_ylim(0, max(1.95, 1.08*ytop))
         ax.grid(alpha=0.3)
         ax.legend(fontsize=8, loc='lower left')
     axs[0].set_ylabel(r'$c_\ell$ da secao no plano normal '
@@ -386,9 +340,10 @@ def escreve_saidas(dados):
 
     fig, ax = plt.subplots(figsize=(6.8, 4.3))
     for plano, cor, lbl in (
-            ('corrente', 'tab:blue', 'perfil da corrente livre'),
+            ('corrente', 'tab:blue',
+             'asa do Hype (otim_au1_175/225), corrente livre'),
             ('normal', 'tab:green',
-             r'perfil do plano normal ($t/c \div \cos\Lambda$)')):
+             r'perfil do Lab 03, plano normal ($t/c \div \cos\Lambda$)')):
         cs = sorted(dcl[plano]['casos'], key=lambda c: c['Re'])
         ax.plot([c['Re']/1e7 for c in cs], [c['clmax'] for c in cs], 'o-',
                 color=cor, label=lbl)
@@ -400,7 +355,7 @@ def escreve_saidas(dados):
                     textcoords='offset points')
     ax.set_xlabel(r'$Re$ [$\times 10^{7}$]')
     ax.set_ylabel(r'$c_{\ell\,max}$ (XFOIL)')
-    ax.set_title(r'$c_{\ell\,max}$ do perfil do Lab 03 em funcao do Reynolds')
+    ax.set_title(r'$c_{\ell\,max}$ dos perfis em funcao do Reynolds')
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8, loc='lower right')
     fig.tight_layout()

@@ -21,9 +21,10 @@ Metodologia (FAR/CS-25, tudo em velocidade equivalente EAS):
       Delta_n = K_g rho0 U_de V_E CL_alpha / (2 W/S)
     V_B = V_S1 sqrt(1 + Delta_n(V_C, U_ref)) (25.335(d)), sem passar de V_C.
   - CL_alpha: aviao completo no AVL, em M_C (onde a rajada e avaliada) e,
-    para registro, no Mach de cruzeiro. Modelo: (fwd.avl oficial, hoje com washout de
-    -7 deg, e o i_t correspondente do Lab 04; controles travados) no Mach
-    de cruzeiro.
+    para registro, no Mach de cruzeiro. Modelo: fwd.avl vigente
+    (otim_au1_175 + otim_au1_225, washout -9 deg, i_t de asa_vigente.json).
+    O CL_max do diagrama e o da secao critica dessa asa (CG dianteiro,
+    trimado), nao o 1,304 do designTool.
 
 Uso: python q1_envelope_voo.py         (roda designTool + AVL)
      python q1_envelope_voo.py --tex   (refaz figuras/tabelas do JSON gravado)
@@ -49,6 +50,7 @@ TEXDIR = os.path.join(HERE, 'tex_q1')
 JSON_OUT = os.path.join(RESDIR, 'q1_envelope.json')
 Q4_JSON = os.path.join(LAB04, 'resultados_q4', 'q4_secao_critica.json')
 WASHOUT_CSV = os.path.join(LAB04, 'resultados_washout', 'tabela_washout.csv')
+ASA_VIGENTE = os.path.join(DESIGNTOOL_DIR, 'AVL_package', 'asa_vigente.json')
 for p in (DESIGNTOOL_DIR, LAB04):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -60,11 +62,11 @@ RHO0 = atmosphere(0.0)['density']
 KT = 0.514444                    # m/s por no
 
 # Fonte do CL_max de asa limpa:
-#   'designTool' -> CLmax_clean = 0,9 cl_max cos(Lambda) (1,304)
-#   'avl_q4'     -> metodo da secao critica do Lab 04, CG dianteiro trimado
-#                   (0,854). Com ele a linha de estol do inicio do cruzeiro
-#                   nao alcanca n_max antes de V_D e o ponto A nao existe.
-CLMAX_FONTE = 'designTool'
+#   'designTool' -> CLmax_clean = 0,9 cl_max cos(Lambda) (1,304), o numero
+#                   com que o designTool dimensionou o aviao
+#   'avl_q4'     -> secao critica da asa vigente, CG dianteiro trimado
+#                   (asa_vigente.json). E o CL_max da asa que voa.
+CLMAX_FONTE = 'avl_q4'
 CLMIN = -0.8                     # CL_min fixo (definido pelo professor)
 MMO = 0.89                       # M_C = MMO (definido pelo professor)
 DELTA_MD = 0.07                  # M_D = MMO + 0,07 (idem)
@@ -124,11 +126,15 @@ def washout_fwd_avl():
 def it_e_clmax_avl(pj):
     '''i_t do CG dianteiro e CL_max da secao critica para a asa do fwd.avl.
 
-    Asa reta: item 3 / item 4 do Lab 04. Asa torcida (fwd.avl oficial desde
-    b8f7de4): linha correspondente de resultados_washout/tabela_washout.csv,
-    que refaz o i_t e a secao critica para cada torcao.
+    Asa vigente (asa_vigente.json): perfis novos, washout -9 deg.
+    Asa reta do Lab 04: item 3 / item 4. Asa torcida antiga: linha de
+    resultados_washout/tabela_washout.csv.
     '''
     eps = washout_fwd_avl()
+    if os.path.isfile(ASA_VIGENTE):
+        v = json.load(open(ASA_VIGENTE, encoding='utf-8'))
+        if abs(float(v['washout_deg']) - eps) < 1e-2:
+            return eps, float(v['it_fwd_deg']), float(v['CLmax_fwd_trim'])
     if abs(eps) < 1e-6:
         it = pj.incidencias_eh()['fwd']['it_deg']
         q4 = json.load(open(Q4_JSON, encoding='utf-8'))
@@ -144,7 +150,7 @@ def it_e_clmax_avl(pj):
 def clmax_fonte(pp, clmax_avl):
     if CLMAX_FONTE == 'designTool':
         return pp['CLmax_clean_DT'], 'designTool: 0,9 cl_max cos(Lambda)'
-    return clmax_avl, 'AVL, secao critica (Lab 04, CG dianteiro trimado)'
+    return clmax_avl, 'AVL, secao critica da asa vigente, CG dianteiro trimado'
 
 
 def envelope(W, base):
@@ -235,9 +241,9 @@ def curvas(env, base):
     VC, VD = v['VC'], v['VD']
     n_pos, n_neg = env['n_max'], env['n_min']
 
-    # linha de estol positiva de n = 1 ate n_max (ou ate V_D, se V_A > V_D)
+    # linha de estol positiva da origem ate n_max (ou ate V_D, se V_A > V_D)
     V_top = min(VA, VD)
-    Vp = np.linspace(VS1, V_top, 80)
+    Vp = np.linspace(0.0, V_top, 120)
     np_ = RHO0*Vp**2*base['CLmax']/(2*WS)
     Vn = np.linspace(0.0, VSn, 80)
     nn = -RHO0*Vn**2*abs(base['CLmin'])/(2*WS)

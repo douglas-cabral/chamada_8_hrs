@@ -1,0 +1,43 @@
+
+=== NJ-0502: cruzeiro, CG traseiro (M 0.85, h 10668 m, C_L 0.470) ===
+fsolve exitflag = 1, max|f| = 2.84e-14
+  V = 252.10 m/s, alpha = -0.1403 deg, theta = -0.1403 deg
+  throttle = 33.35 %, T = 101537 N, i_t = 1.4794 deg (AVL: 1.3062)
+  delta_e = 0.0000, delta_a = 0.0000, delta_r = 0.0000 deg
+  Mach = 0.8501, CL = 0.4712, CD = 0.02198, Cm = -9.50e-03
+
+Autovalores da dinamica completa:
+                lambda         wn       zeta
+  +0.00000   +0.00000i    0.00000        NaN
+  +0.00000   +0.00000i    0.00000        NaN
+  +0.00000   +0.00000i    0.00000        NaN
+  -0.00097   +0.00000i    0.00097     1.0000
+  +0.02883   +0.00000i    0.02883    -1.0000
+  -0.00130   +0.03148i    0.03151     0.0412
+  -0.00130   -0.03148i    0.03151     0.0412
+  -0.46858   +0.38854i    0.60871     0.7698
+  -0.46858   -0.38854i    0.60871     0.7698
+  +0.68054   +0.00000i    0.68054    -1.0000
+  -0.68207   +0.00000i    0.68207     1.0000
+  -1.56771   +0.00000i    1.56771     1.0000
+
+modo                     lambda                       wn     zeta   periodo   t1/2|T2   nivel  criterio
+periodo curto              -0.4686   +0.3885i   0.6087   0.7698     16.17      1.48       3  zeta = 0.770, CAP = 0.026 1/s^2
+fugoide                    -0.0013   +0.0315i   0.0315   0.0412    199.60    534.57       1  zeta = 0.0412
+altura                     -0.0010   +0.0000i   0.0010   1.0000       NaN    713.13     NaN  estavel, tau = 1028.83 s
+rolamento                  -1.5677   +0.0000i   1.5677   1.0000       NaN      0.44       1  tau_R = 0.638 s
+direcional aperiodico      -0.6821   +0.0000i   0.6821   1.0000       NaN      1.02     NaN  estavel, tau = 1.47 s
+direcional aperiodico      +0.6805   +0.0000i   0.6805  -1.0000       NaN     -1.02       4  instavel, T_2 = 1.02 s
+espiral                    +0.0288   +0.0000i   0.0288  -1.0000       NaN    -24.04       1  T_2 = 24.0 s
+(t1/2 > 0: tempo para meia amplitude; < 0: tempo para dobrar, em modulo)
+n/alpha = 14.32 g/rad
+
+Simulacoes:
+  equilibrio           ate t =  100.0 s; max|dV| = 0 m/s, max|dalpha| = 1.67e-16 deg, max|beta| = 0 deg, max|phi| = 0 deg
+  doublet_profundor    ate t =  600.0 s; max|dV| = 1.47 m/s, max|dalpha| = 1.64 deg, max|beta| = 0 deg, max|phi| = 0 deg
+  beta_2graus          INTERROMPIDA em t =   5.34 s (|phi| > 90 deg)
+  doublet_leme         INTERROMPIDA em t =   6.13 s (|phi| > 90 deg)
+  doublet_aileron      INTERROMPIDA em t =   8.90 s (|phi| > 90 deg)
+  phi_20graus          INTERROMPIDA em t =   6.30 s (alpha fora de [-10, 25] deg)
+
+Saidas em C:\Users\yuri_\Documents\AER\2° Prof - 2° Semestre\PRJ-23 - Lab\designTool\analise_MVO32\analise_dinamica_NJ0502\resultados

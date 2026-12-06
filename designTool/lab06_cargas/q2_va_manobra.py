@@ -1,8 +1,8 @@
 '''
 PRJ-23 Atividade 06 - Item 2: AVL em V_A e n_max, inicio e fim do cruzeiro.
 
-Usa o envelope do item 1 (CLmax do designTool) e o fwd.avl oficial
-(washout -7 deg). Aeronave trimada (CM = 0 no profundor) e com taxa de
+Usa o envelope do item 1 (CLmax da asa vigente) e o fwd.avl vigente
+(otim_au1_175 + otim_au1_225, washout -9 deg). Aeronave trimada (CM = 0) e com taxa de
 arfagem q = g (n_z - 1) / V_TAS, prescrita no AVL como qc/2V.
 
 Uso (em designTool/lab06_cargas):
@@ -276,7 +276,7 @@ def _imprime(pesos, aero):
           % (pesos['W_motor_cada_N'], pesos['W_motor_cada_kgf']))
     print('  V_EAS / V_TAS     %7.2f / %7.2f m/s   Mach %.3f'
           % (aero['V_EAS'], aero['V_TAS'], aero['Mach']))
-    print('  CL alvo (CLmax DT) %.4f   CL AVL %.4f   alpha %.3f deg'
+    print('  CL alvo (asa) %.4f   CL AVL %.4f   alpha %.3f deg'
           % (aero['CL_alvo'], aero['CLtot'], aero['Alpha_deg']))
     print('  CM                 %.5f   elevator %+.3f deg'
           % (aero['Cmtot'], aero['elevator_deg']))
@@ -297,8 +297,10 @@ def main():
 
     env = json.load(open(JSON_Q1, encoding='utf-8'))
     base = env['base']
-    if abs(base['CLmax'] - base['CLmax_DT']) > 1e-6:
-        raise SystemExit('o JSON do item 1 nao esta com CLmax do designTool')
+    if float(base.get('CLmax_avl_q4', 0.0)) + 1e-3 < float(base['CLmax']):
+        raise SystemExit(
+            'a asa do fwd.avl estola em CL %.3f, abaixo do CLmax %.3f do envelope'
+            % (base['CLmax_avl_q4'], base['CLmax']))
 
     ap = oc.run_designTool(oc.get_baseline())
     it = float(base['it_deg'])

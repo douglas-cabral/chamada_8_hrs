@@ -1,3 +1,6 @@
-# Asa reta do Lab 04: fica so na maquina local, nao vai para o GitHub.
+# Variantes recriadas pelos scripts do Lab 04 a cada execucao
+# (s3_estabilidade.py e q4_washout.py); ficam so na maquina local.
 fwd_reta.avl
 aft_reta.avl
+*_washout.avl
+wash_*.avl

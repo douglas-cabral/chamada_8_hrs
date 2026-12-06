@@ -1,0 +1,20 @@
+{
+  "asa": "otim_au1_175 + otim_au1_225",
+  "perfil_raiz": "otim_au1_175.dat",
+  "perfil_ponta": "otim_au1_225.dat",
+  "y_troca_m": 21.0149,
+  "origem": "trade-off do Hype: Au1 fixo em 0,175 na raiz e 0,225 na ponta",
+  "washout_deg": -9.0,
+  "iw_deg": 6.67786,
+  "it_fwd_deg": -0.1668788491737807,
+  "it_aft_deg": 1.3061816371202148,
+  "CLmax_fwd_trim": 1.3195,
+  "CLmax_aft_trim": 1.36261,
+  "CLmax_fonte": "secao critica, final.json do Hype, CG dianteiro trimado",
+  "CD_cruzeiro_fwd": 0.02103,
+  "e_cruzeiro_fwd": 0.7417,
+  "cd_euler_raiz": 0.057593848,
+  "cd_euler_ponta": 0.062059563,
+  "cd_euler_asa": 0.06013930555,
+  "nota": "CLmax do diagrama V-n e o desta asa, 1,3195, nao o 1,304 do designTool. O cd de Euler da asa (0,0601) fica 11% acima do perfil do Lab 03 (0,0539). A espessura em 60% da corda fica 0,0007 (raiz) e 0,0012 (ponta) abaixo da do Lab 03."
+}

@@ -146,7 +146,9 @@ def standard_airplane(name):
 
     elif name == 'my_airplane':
 
-        # NJ-0502. Valores ativos = DT atual (trapezio, naceles livres; final_design_dt.json).
+        # NJ-0502. Valores ativos = DT atual (trapezio, naceles livres;
+        # lab02_opt/reotimizacao_nacele_livre/resultados/final_design_dt.json).
+        # E a aeronave do relatorio final, com a asa do Hype (asa_padrao/).
         # Valores comentados Lab 02 = otimizacao antiga (naceles fixas).
         # Demais linhas comentadas = configuracao de partida (PRJ-22).
 
@@ -240,6 +242,15 @@ def standard_airplane(name):
                     'b_tank_b_w_end' : 0.98, # NSEI Fraction of the wing semi-span where fuel tank ends
                     
                     # 'clmax_w' : 1.8, # NSEI Maximum lift coefficient of wing airfoil (Lab 02)
+                    # clmax 2D do perfil do Lab 03 no XFOIL de decolagem.
+                    # A asa do AVL vigente e outra: otim_au1_175 na raiz e
+                    # otim_au1_225 por fora, washout -9 deg, incidencia
+                    # 6,678 deg. A secao critica da essa asa CLmax = 1,320,
+                    # acima do CLmax_clean de Raymer calculado com 1,773.
+                    # Nao substituir 1,773 pelo clmax desses perfis: a
+                    # formula usa um unico clmax e redimensionaria o aviao
+                    # para uma asa que o AVL nao confirma. O diagrama V-n
+                    # usa o 1,320 da asa, nao este 1,773.
                     'clmax_w' : 1.773, # NSEI Maximum lift coefficient of wing airfoil (DT atual)
                     'k_korn' : 0.94, # NSEI Airfoil technology factor for Korn equation (wave drag)
         

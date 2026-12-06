@@ -1,25 +1,3 @@
-'''
-PRJ-23 Lab 04 - Ponto de projeto, condicao de baixa velocidade e polar do
-designTool, compartilhados pelos itens 4 e 5.
-
-O ponto de projeto e o MESMO do item 3 (q3_incidencia_eh.py) e do Lab 03: meio
-do cruzeiro com o my_airplane vigente, calculado por
-lab03_perfil/airfoil_mod/run_1_ponto_projeto.py. O enunciado permite
-explicitamente essa escolha ("ou para o mesmo ponto de projeto usado no
-Lab 03") e ela mantem o relatorio coerente - o perfil do Lab 03 foi otimizado
-nesse cl e o it dos arquivos .avl foi ajustado nesse CL.
-
-Tambem devolve:
-  - a incidencia de empenagem it de cada CG, lida de resultados_q3/;
-  - o CD0 de cruzeiro do designTool (o valor gravado no campo "# CDp" dos
-    arquivos fwd.avl/aft.avl);
-  - a polar completa do designTool, CD(CL), para comparacao com o AVL no
-    item 5;
-  - a condicao de baixa velocidade (V2 de decolagem) usada no item 4.
-
-Uso: python ponto_projeto.py   (grava resultados_comum/ponto_projeto.json)
-'''
-
 import csv
 import json
 import os
@@ -44,6 +22,17 @@ from designTool.auxiliary import atmosphere                # noqa: E402
 from designTool.constants import gravity                   # noqa: E402
 
 
+def avl_lab04(nome):
+    '''Asa padrão (asa_padrao/, já gravada em fwd.avl e aft.avl).
+
+    asa_lab04_fwd.avl e asa_lab04_aft.avl ficam como o Lab 04 antigo.
+    '''
+    base = os.path.basename(nome)
+    if base.startswith('asa_lab04_'):
+        return base[len('asa_lab04_'):]
+    return base
+
+
 def angulo_asa(arquivo='fwd.avl'):
     '''Le o cartao ANGLE da superficie Wing do .avl (incidencia da asa).'''
     caminho = os.path.join(DESIGNTOOL_DIR, 'AVL_package', arquivo)
@@ -60,7 +49,7 @@ def ponto_projeto(ap=None):
     ap = oc.run_designTool(oc.get_baseline()) if ap is None else ap
     I, G, B, T = ap['inputs'], ap['geometry'], ap['balance'], ap['thrust_matching']
 
-    pp3 = rpp.run()                 # mesma rotina usada pelo item 3
+    pp3 = rpp.run(ap)               # meio do cruzeiro da aeronave vigente
     M, CL = pp3['M'], pp3['clref']
     h = I['altitude_cruise']
     atm = atmosphere(h)
@@ -99,7 +88,22 @@ def ponto_projeto(ap=None):
 
 
 def incidencias_eh():
-    '''it de cada CG, do item 3 (resultados_q3/q3_incidencia_eh.csv).'''
+    '''i_t da asa padrão. O CSV do item 3 fica como registro do Lab 04 antigo.'''
+    vig = os.path.join(DESIGNTOOL_DIR, 'asa_padrao', 'parametros.json')
+    if os.path.isfile(vig):
+        v = json.load(open(vig, encoding='utf-8'))
+        return {
+            'fwd': {'arquivo': 'fwd.avl',
+                    'it_deg': float(v['it_fwd_deg']),
+                    'delta_e_deg': float(v['delta_e_cruzeiro_fwd_deg']),
+                    'alpha_deg': float(v['alpha_cruzeiro_fwd_deg']),
+                    'CL': float('nan'), 'CD': float(v['CD_avl_fwd'])},
+            'aft': {'arquivo': 'aft.avl',
+                    'it_deg': float(v['it_aft_deg']),
+                    'delta_e_deg': float(v['delta_e_cruzeiro_aft_deg']),
+                    'alpha_deg': float(v['alpha_cruzeiro_aft_deg']),
+                    'CL': float('nan'), 'CD': float(v['CD_avl_aft'])},
+        }
     with open(Q3_CSV, encoding='utf-8') as f:
         linhas = list(csv.DictReader(f))
     return {r['caso']: {'arquivo': r['arquivo'],

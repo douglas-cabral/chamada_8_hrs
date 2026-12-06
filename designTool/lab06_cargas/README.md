@@ -6,7 +6,7 @@ O item pede diagramas V-n para o **início** e o **fim do cruzeiro**.
 
 | Base de cálculo | Valor |
 |---|---|
-| Modelo AVL | oficial, **com washout de −7°** (`fwd.avl`, commit `b8f7de4`) |
+| Modelo AVL | vigente: `otim_au1_175` + `otim_au1_225`, washout **−9°**, incidência **6,678°** (`fwd.avl`, `asa_vigente.json`) |
 | Aeronave | `my_airplane` vigente |
 | Mach de projeto de cruzeiro | **M_C = MMO = 0,89** (definido pelo professor em sala) |
 | Mach de mergulho | **M_D = MMO + 0,07 = 0,96** (definido pelo professor em sala) |
@@ -25,10 +25,10 @@ Script: `q1_envelope_voo.py`. Saídas em `resultados_q1/` e `tex_q1/`.
 | Área de referência | S_ref | **382,93 m²** | `S_w` (é também o Sref do AVL) |
 | Corda de referência | c_ref | **6,904 m** | corda média aerodinâmica (Cref do AVL) |
 | Altitude de cruzeiro | h | **35 000 ft** (10 668 m) | `altitude_cruise` |
-| Máximo coeficiente de sustentação | C_Lmax | **1,304** | designTool: 0,9·cl_max·cosΛ (ver ponto em aberto 1) |
+| Máximo coeficiente de sustentação | C_Lmax | **1,320** | seção crítica da asa vigente, CG dianteiro trimado. O designTool dimensionou com 1,304 |
 | Mínimo coeficiente de sustentação | C_Lmin | **−0,80** | definido pelo professor (valor fixo, não depende de C_Lmax) |
-| Inclinação da curva de sustentação | C_Lα | **7,059 rad⁻¹** (0,1232 /°) em M 0,89, usada na rajada | AVL, avião completo, `fwd.avl` −7°, i_t = −1,143° |
-| ″ (registro) | C_Lα | 6,754 rad⁻¹ (0,1179 /°) em M 0,85 | idem, no Mach de cruzeiro |
+| Inclinação da curva de sustentação | C_Lα | **7,020 rad⁻¹** (0,1225 /°) em M 0,89, usada na rajada | AVL, avião completo, asa vigente, i_t = −0,167° |
+| ″ (registro) | C_Lα | 6,719 rad⁻¹ (0,1173 /°) em M 0,85 | idem, no Mach de cruzeiro |
 | Mach de cruzeiro | M_cr | **0,85** | `Mach_cruise` (ponto de projeto) |
 | Mach de projeto de cruzeiro | M_C = MMO | **0,89** | definido pelo professor |
 | Mach de mergulho | M_D | **0,96** | MMO + 0,07, definido pelo professor |
@@ -43,10 +43,10 @@ os valores a 35 000 ft.
 
 | Ponto | Início EAS [m/s] | Início TAS [m/s] | Início Mach | Fim EAS [m/s] | Fim TAS [m/s] | Fim Mach |
 |---|---|---|---|---|---|---|
-| V_S1 (estol, n = 1) | 91,5 | 164,2 | 0,554 | 76,5 | 137,3 | 0,463 |
+| V_S1 (estol, n = 1) | 91,0 | 163,3 | 0,551 | 76,1 | 136,5 | 0,460 |
 | V_S⁻ (estol negativo em n = −1) | 116,9 | 209,7 | 0,707 | 97,7 | 175,3 | 0,591 |
-| **V_A (manobra)** | **144,7** | **259,7** | **0,876** | **121,0** | **217,1** | **0,732** |
-| V_B (rajada máxima) | 123,1 | 220,9 | 0,745 | 111,7 | 200,3 | 0,676 |
+| **V_A (manobra)** | **143,9** | **258,2** | **0,870** | **120,3** | **215,9** | **0,728** |
+| V_B (rajada máxima) | 122,2 | 219,3 | 0,740 | 110,8 | 198,9 | 0,671 |
 | V_C (MMO) | 147,1 | 264,0 | 0,890 | 147,1 | 264,0 | 0,890 |
 | V_D | 158,7 | 284,7 | 0,960 | 158,7 | 284,7 | 0,960 |
 
@@ -54,17 +54,17 @@ os valores a 35 000 ft.
 |---|---|---|
 | W/S | 6 691 Pa | 4 678 Pa |
 | n_max / n_min | 2,5 / −1,0 | 2,5 / −1,0 |
-| μ_g (razão de massa) | 84,5 | 59,1 |
+| μ_g (razão de massa) | 84,9 | 59,4 |
 | K_g (fator de alívio) | 0,828 | 0,808 |
-| n de rajada em V_B (+/−) | 1,68 / 0,32 | 1,86 / 0,14 |
-| n de rajada em V_C (+/−) | 1,81 / 0,19 | 2,13 / −0,13 |
-| n de rajada em V_D (+/−) | 1,44 / 0,56 | 1,61 / 0,39 |
-| n na linha de estol em V_C | 2,58 | 3,69 |
+| n de rajada em V_B (+/−) | 1,67 / 0,33 | 1,85 / 0,15 |
+| n de rajada em V_C (+/−) | 1,80 / 0,20 | 2,12 / −0,12 |
+| n de rajada em V_D (+/−) | 1,43 / 0,57 | 1,61 / 0,39 |
+| n na linha de estol em V_C | 2,61 | 3,74 |
 
 **Leitura dos diagramas:**
 
 - A **manobra (2,5 g) domina a rajada** nas duas condições. A rajada
-  máxima é 1,81 g no início e 2,13 g no fim, ambas em V_C. O fim do
+  máxima é 1,80 g no início e 2,12 g no fim, ambas em V_C. O fim do
   cruzeiro tem rajada maior porque está mais leve: menor W/S, logo maior Δn.
 - Com M_C = 0,89, os **dois diagramas têm a forma clássica**,
   V_S1 < V_B < V_A < V_C < V_D.
@@ -80,64 +80,6 @@ Figuras: `resultados_q1/vn_inicio.png` e `resultados_q1/vn_fim.png`.
 
 ![V-n início do cruzeiro](resultados_q1/vn_inicio.png)
 ![V-n fim do cruzeiro](resultados_q1/vn_fim.png)
-
-### 1.2b Variantes de C_Lmax (1,30 e AVL)
-
-Os mesmos diagramas foram refeitos com dois outros C_Lmax:
-
-- **1,30**, valor redondo;
-- **1,074**, do AVL: seção crítica do Lab 04, asa −7°, CG dianteiro
-  trimado.
-
-Os dois são a base para decidir o ponto em aberto 1. Pesos, Machs, C_Lα e
-U_ref são os mesmos da versão oficial, e C_Lmin continua −0,80 em todas,
-então o lado negativo do diagrama não muda entre elas.
-
-As variantes saem do JSON oficial sem rodar AVL nem designTool
-(`--clmax 1.3` e `--clmax avl`). As saídas ficam em
-`resultados_q1/clmax_1p30/` e `resultados_q1/clmax_avl/`.
-
-| Grandeza [m/s EAS] | C_Lmax 1,304 (oficial), início | C_Lmax 1,304, fim | **C_Lmax 1,30**, início | **C_Lmax 1,30**, fim | **C_Lmax AVL 1,074**, início | **C_Lmax AVL 1,074**, fim |
-|---|---|---|---|---|---|---|
-| C_Lmin | −0,80 | −0,80 | −0,80 | −0,80 | −0,80 | −0,80 |
-| V_S1 | 91,5 | 76,5 | 91,7 | 76,7 | 100,9 | 84,3 |
-| V_S⁻ (n = −1) | 116,9 | 97,7 | 116,9 | 97,7 | 116,9 | 97,7 |
-| **V_A** | **144,7** (M 0,876) | **121,0** (M 0,732) | **144,9** (M 0,877) | **121,2** (M 0,733) | **159,5 (M 0,965) > V_D** | **133,4** (M 0,807) |
-| V_B | 123,1 | 111,7 | 123,3 | 111,8 | 135,7 | 123,0 |
-| V_C / V_D | 147,1 / 158,7 | idem | idem | idem | idem | idem |
-| n na linha de estol em V_C | 2,58 | 3,69 | 2,58 | 3,69 | 2,13 | 3,04 |
-| n na linha de estol em V_D | > 2,5 | > 2,5 | > 2,5 | > 2,5 | **2,47** | > 2,5 |
-| n de rajada em V_B | 1,68 | 1,86 | 1,68 | 1,86 | 1,75 | 1,94 |
-
-**Leitura:**
-
-- **1,30 × 1,304:** é praticamente o mesmo diagrama. V_A muda 0,2 m/s
-  (+0,15%) e todos os Mach ficam na 3ª casa. Para o item 2 tanto faz;
-  arredondar só deixa o número mais limpo no relatório.
-- **C_Lmax do AVL, início do cruzeiro:** a linha de estol cruza V_C em
-  2,13 g e chega a **2,47 g em V_D**, a 1% de n_max. Pela definição,
-  **V_A não existe**: ficaria em 159,5 m/s, 0,5% além de V_D. O contorno
-  positivo é a própria linha de estol até V_D, e a figura tem um aviso
-  amarelo indicando isso.
-  - Na prática, a condição de manobra mais severa seria o canto V_D / 2,47 g,
-    em M 0,96.
-  - Para o item 2, isso significaria simular o AVL em M 0,96 (fora da
-    validade de um método potencial linear) ou usar n = 2,47 em vez de 2,5.
-- **C_Lmax do AVL, fim do cruzeiro:** o diagrama é clássico. V_A sobe de
-  121,0 para 133,4 m/s EAS (M 0,807 em vez de 0,732), ainda abaixo de V_C.
-- A rajada em V_C e V_D **não muda** com C_Lmax: ela só depende de W/S, C_Lα
-  e U_ref. Só V_B, que é ligado à linha de estol, se desloca. Com o AVL, a
-  rajada em V_B sobe para 1,75 g e 1,94 g, ainda abaixo de 2,5 g.
-
-**C_Lmax = 1,30:**
-
-![V-n início, CLmax 1,30](resultados_q1/clmax_1p30/vn_inicio.png)
-![V-n fim, CLmax 1,30](resultados_q1/clmax_1p30/vn_fim.png)
-
-**C_Lmax do AVL = 1,074:**
-
-![V-n início, CLmax AVL](resultados_q1/clmax_avl/vn_inicio.png)
-![V-n fim, CLmax AVL](resultados_q1/clmax_avl/vn_fim.png)
 
 ---
 
@@ -203,51 +145,39 @@ define V_C.
 - As retas de rajada saem de (0; 1) e passam por 1 ± Δn em V_B, V_C e V_D.
   O polígono tracejado no gráfico liga esses pontos.
 
-**f) C_Lα pelo AVL.** São duas rodadas no `fwd.avl` oficial (asa −7°), com
-i_t = −1,143° e todos os controles travados, em dois Mach:
+**f) C_Lα pelo AVL.** São duas rodadas no `fwd.avl` vigente (`otim_au1_175`
++ `otim_au1_225`, washout −9°), com i_t = −0,167° e todos os controles travados, em dois Mach:
 
 | α (fuselagem) | C_L em M 0,85 | C_L em M 0,89 |
 |---|---|---|
-| 0° | 0,2300 | 0,2436 |
-| 2° | 0,4657 | 0,4900 |
-| **C_Lα** | **6,754 rad⁻¹** | **7,059 rad⁻¹** |
+| 0° | 0,4692 | 0,4944 |
+| 2° | 0,7037 | 0,7394 |
+| **C_Lα** | **6,719 rad⁻¹** | **7,020 rad⁻¹** |
 
 - A rajada usa o C_Lα em **M_C = 0,89**, porque é onde ela é avaliada. É
   4,5% maior que em M 0,85, logo mais conservador.
-- Verificação cruzada: com a reta de M 0,85, o C_L de cruzeiro do Lab 04
-  (0,4702) cai em α = 2,04°. É exatamente o valor que o README do Lab 04
-  registra para a asa com −7°.
-- O i_t vem de `lab04_aero/resultados_washout/tabela_washout.csv`, na linha
-  de −7°. O script lê a torção da última seção da `Wing` no `fwd.avl` e
-  escolhe a linha correspondente. Se o modelo voltar a ser a asa reta, ele
-  usa o i_t do item 3 do Lab 04 (−3,429°).
+- O i_t e o C_Lmax de seção crítica vêm de `AVL_package/asa_vigente.json`
+  quando a torção do `fwd.avl` é a dessa asa (−9°). A asa do Lab 04 ficou
+  em `_historico/AVL_asas_antigas/asa_lab04_fwd.avl` / `asa_lab04_aft.avl`.
 
 ---
 
 ### 1.4 Pontos em aberto / duvidosos
 
-**1. Qual C_Lmax usar (decisão da equipe; muda o item 2).**
+**1. Qual C_Lmax usar — fechado com a asa vigente.**
 
 | Fonte | C_Lmax | V_A início | V_A fim |
 |---|---|---|---|
-| designTool, 0,9·cl_max·cosΛ (**adotado**) | 1,304 | 144,7 m/s EAS (M 0,876) | 121,0 m/s EAS (M 0,732) |
-| AVL, seção crítica, asa −7°, CG dianteiro trimado (Lab 04) | 1,074 | 159,5 m/s EAS (M 0,965): **0,5% além de V_D** | 133,4 m/s EAS (M 0,807) |
-| AVL, seção crítica, asa reta (superado) | 0,854 | não existe (estol a 1,97 g em V_D) | 149,6 m/s EAS (M 0,905) |
+| AVL, seção crítica, asa vigente, CG dianteiro trimado (**usado no diagrama e nas cargas**) | **1,320** | 143,9 m/s EAS (M 0,870) | 120,3 m/s EAS (M 0,728) |
+| designTool, 0,9·cl_max·cosΛ (dimensionamento do avião) | 1,304 | 144,7 m/s EAS (M 0,876) | 121,0 m/s EAS (M 0,732) |
+| AVL, seção crítica, asa do Lab 04 (−7°, perfil único) | 1,074 | 159,5 m/s EAS (M 0,965): além de V_D | 133,4 m/s EAS (M 0,807) |
 
-- O valor do AVL (1,074) é o resultado da própria equipe para a asa oficial
-  e provavelmente é o que o professor espera ver ("máximo coeficiente de
-  sustentação" vem logo depois do Lab 04).
-- Com ele e o novo M_D, no início do cruzeiro a linha de estol chega a
-  **2,475 g em V_D**, quase n_max.
-- A rigor, o ponto A não existe. Na prática, ele coincidiria com o canto
-  V_D/n_max, em M 0,96, onde o AVL (potencial linear, sem choque) não é
-  representativo.
-- Com 1,304 o ponto A fica num Mach mais razoável (0,876).
-- Os diagramas das duas alternativas (1,30 e AVL) estão na Seção 1.2b.
-- Para tornar o AVL a versão oficial (tabelas LaTeX inclusive), mude
-  `CLMAX_FONTE = 'avl_q4'` no script e rode de novo.
-- **Pergunta para o professor:** qual C_Lmax ele quer no V-n, o do designTool
-  ou o da seção crítica do Lab 04?
+- O diagrama e os itens 2 e 3 usam o C_Lmax da asa que voa, 1,320. O
+  1,304 continua sendo o número com que o designTool dimensionou o avião.
+- O 1,074 é a asa do Lab 04, arquivada em
+  `_historico/AVL_asas_antigas/asa_lab04_*.avl`. Com ela o ponto A do início
+  do cruzeiro não existia. Os diagramas das variantes 1,30 e 1,074 (de
+  novembro) estão em `_historico/lab06_cargas_variantes_clmax/`.
 
 **2. C_Lmax constante com o Mach.** O mesmo C_Lmax (de baixa velocidade) foi
 usado até M 0,96. Em transônico o C_Lmax real cai (buffet), então a linha de
@@ -288,9 +218,9 @@ que a 25.341 define. Com a CMA (6,904 m), μ_g cai ~13%, K_g cai junto e o
 - No início do cruzeiro, V_A está em **M 0,876**, acima do Mach de cruzeiro
   e quase no MMO. O AVL aplica Prandtl-Glauert nesse Mach, mas sem onda de
   choque, então a distribuição de cℓ é uma aproximação.
-- Com C_Lmax = 1,304, atingir n = 2,5 em V_A exige C_L = C_Lmax por
-  construção. Pela reta do AVL, isso dá **α ≈ 9° de fuselagem** (asa a
-  ~13,5° na raiz).
+- Com C_Lmax = 1,320, atingir n = 2,5 em V_A exige C_L = C_Lmax por
+  construção. No AVL trimado isso dá **α = 7,36° de fuselagem** no início
+  do cruzeiro e 8,95° no fim (item 2).
 - O AVL não estola, então ele vai entregar a solução. Mesmo assim, vale
   conferir cℓ/cℓ_max ao longo da envergadura e comentar no relatório.
 - Taxa de arfagem do enunciado, q = g(n−1)/V_TAS:
@@ -302,7 +232,7 @@ que a 25.341 define. Com a CMA (6,904 m), μ_g cai ~13%, K_g cai junto e o
 **8. CG.**
 
 - O C_Lα e o i_t usados são os do **CG dianteiro** (`fwd.avl`).
-- No `aft.avl`, i_t = +0,330° com a asa torcida: a EH passa a sustentar.
+- No `aft.avl`, i_t = +1,306° com a asa do Hype: a EH passa a sustentar.
 - O C_Lα do avião muda pouco entre os dois CGs.
 - Falta decidir em qual CG simular o item 2. O dianteiro dá maior carga
   descendente na EH, logo maior sustentação na asa, e tende a ser o caso
@@ -329,12 +259,10 @@ no `.gitignore`).
 cd designTool/lab06_cargas
 python q1_envelope_voo.py         # roda designTool + AVL e grava tudo
 python q1_envelope_voo.py --tex   # refaz figuras/tabelas a partir do JSON
-python q1_envelope_voo.py --clmax 1.3   # variante C_Lmax = 1,30  -> resultados_q1/clmax_1p30/
-python q1_envelope_voo.py --clmax avl   # variante C_Lmax do AVL  -> resultados_q1/clmax_avl/
 ```
 
-As variantes leem o `q1_envelope.json` oficial. Rode o comando sem opções
-primeiro sempre que o modelo mudar.
+O script ainda aceita `--clmax 1.3` ou `--clmax avl` para gerar variantes
+em `resultados_q1/clmax_<tag>/`. Elas não entram no relatório final.
 
 O AVL é chamado por `lab04_aero/avl_tools.py`, que agora escolhe o binário
 pela plataforma: `AVL_package/avl337.exe` no Windows e `AVL_package/avl`
@@ -344,9 +272,7 @@ pela plataforma: `AVL_package/avl337.exe` no Windows e `AVL_package/avl`
 |---|---|
 | `resultados_q1/q1_envelope.json` | todos os dados de entrada e resultados |
 | `resultados_q1/q1_pontos_vn.csv` | velocidades características (EAS, TAS, Mach, kt) |
-| `resultados_q1/vn_inicio.png`, `vn_fim.png` | diagramas V-n (C_Lmax oficial, 1,304) |
-| `resultados_q1/clmax_1p30/` | variante C_Lmax = 1,30: JSON, CSV e as duas figuras |
-| `resultados_q1/clmax_avl/` | variante C_Lmax do AVL (1,074): JSON, CSV e as duas figuras |
+| `resultados_q1/vn_inicio.png`, `vn_fim.png` | diagramas V-n (C_Lmax da asa do Hype, 1,320) |
 | `tex_q1/tab_dados.tex` | tabela 1.1 em LaTeX (para o relatório) |
 | `tex_q1/tab_velocidades.tex` | tabela 1.2 em LaTeX |
 
@@ -358,10 +284,9 @@ Parâmetros no topo do script: `CLMAX_FONTE`, `CLMIN`, `MMO`,
 ## Item 2: AVL em $V_A$ e $n_{\max}$
 
 Condição de manobra do envelope (canto A): $V_A$, $n_z = 2{,}5$, início e
-fim do cruzeiro. Modelo `fwd.avl` (CG dianteiro, washout $-7^\circ$),
-aeronave **trimada** ($C_M = 0$ no profundor) e com taxa de arfagem
-$q = g(n_z-1)/V_{\mathrm{TAS}}$. O $C_L$ imposto no AVL é o $C_{L,\max}$
-do designTool (**1,304**), não o da seção crítica do Lab 04.
+fim do cruzeiro. Modelo `fwd.avl` vigente (CG dianteiro, `otim_au1_175` +
+`otim_au1_225`, washout $-9^\circ$), aeronave **trimada** ($C_M = 0$ no profundor) e com taxa de arfagem $q = g(n_z-1)/V_{\mathrm{TAS}}$. O $C_L$
+imposto no AVL é o $C_{L,\max}$ da seção crítica desta asa (**1,320**), o canto A do diagrama.
 
 Arquivo único para o relatório: `tex_q2/item2_resultados.tex`
 (tabelas + figura + texto). No Overleaf, `\input{item2_resultados}` e
@@ -386,21 +311,21 @@ o combustível de cruzeiro (Breguet).
 
 | Grandeza | Início | Fim |
 |---|---|---|
-| $V_A$ EAS / TAS | 144,7 / 259,7 m/s | 121,0 / 217,1 m/s |
-| Mach | 0,876 | 0,732 |
+| $V_A$ EAS / TAS | 143,9 / 258,2 m/s | 120,3 / 215,9 m/s |
+| Mach | 0,870 | 0,728 |
 | $n_z$ | 2,5 | 2,5 |
-| $C_L$ alvo / AVL | 1,304 / 1,304 | 1,304 / 1,304 |
-| $\alpha$ da fuselagem | 9,19° | 10,80° |
-| $i_t$ | −1,143° | −1,143° |
-| $\delta_e$ | −5,23° | −6,49° |
+| $C_L$ alvo / AVL | 1,320 / 1,320 | 1,320 / 1,320 |
+| $\alpha$ da fuselagem | 7,36° | 8,95° |
+| $i_t$ | −0,167° | −0,167° |
+| $\delta_e$ | −5,59° | −6,45° |
 | $C_M$ | 0 | 0 |
-| $q$ | 0,0567 rad/s | 0,0678 rad/s |
-| $qc/2V$ (pedido = AVL) | 0,00075 | 0,00108 |
+| $q$ | 0,0570 rad/s | 0,0682 rad/s |
+| $qc/2V$ (pedido = AVL) | 0,00076 | 0,00109 |
 
 | Força | Início | Fim |
 |---|---|---|
-| Sustentação da asa | 6 135 961 N (625 480 kgf) | 4 234 298 N (431 631 kgf) |
-| Sustentação da EH | +21 261 N (+2 167 kgf) | +46 809 N (+4 772 kgf) |
+| Sustentação da asa | 6 258 196 N (637 940 kgf) | 4 305 316 N (438 870 kgf) |
+| Sustentação da EH | −55 931 N (−5 701 kgf) | +6 562 N (+669 kgf) |
 | $n_z W$ | 6 405 254 N | 4 478 824 N |
 | $C_L\,q_\infty S$ | 6 405 239 N | 4 478 813 N |
 
@@ -414,17 +339,11 @@ diferença é fuselagem e naceles, que o `fs` não integra.
 - As duas curvas de $c_\ell$ quase coincidem: o $C_L$ é o mesmo.
 - O $\alpha$ maior no fim do cruzeiro acompanha o Mach menor (menos
   $C_{L\alpha}$ por compressibilidade).
-- $c_\ell$ vai de ~0,96 na raiz a um platô ~1,47 em $\eta \approx 0{,}75$–$0{,}85$
-  e cai na ponta. Com $\lambda = 0{,}2$ e enflechamento, o washout de
-  $-7^\circ$ não descarrega a ponta neste $C_L$.
-- $c_m$ no $c/4$ é picado na raiz (−0,15 no início, −0,12 no fim) e vai a
-  ~−0,03 no meio da asa. O pico positivo em $\eta > 0{,}92$ é artefato de
-  ponta da treliça de vórtices.
-- A EH sustenta pouco e **para cima** (21 kN / 47 kN): com
-  $\alpha \approx 9$–$11^\circ$, $i_t = -1{,}14^\circ$ não gera download.
-- Pelo critério da seção crítica do Lab 04
-  ($c_{\ell,\mathrm{norm}}/c_{\ell,\max}$), a faixa externa já estaria além
-  do teto 2D. O AVL não estola; a carga é a potencial pedida no enunciado.
+- $c_\ell$ vai de 1,02 na raiz a um máximo de 1,47 (início, $\eta \approx 0{,}73$)
+  e 1,44 (fim, $\eta \approx 0{,}61$), e cai na ponta.
+- $c_m$ no $c/4$ fica em torno de −0,16 na raiz no início e −0,13 no fim.
+- A EH sustenta para baixo no início (56 kN) e para cima no fim (7 kN). O i_t de −0,17° quase não carrega a cauda.
+- O $C_L$ imposto é o da seção crítica, 1,320. O canto A é o estol da asa.
 
 ### 2.4 Como rodar
 
@@ -447,7 +366,7 @@ python q2_va_manobra.py --tex   # só refaz o arquivo do relatório a partir do 
 ## Item 3: Diagramas de esforços da asa
 
 Cargas e esforços na semi-asa nas duas condições do item 2 ($V_A$,
-$n_z = 2{,}5$, mesmo caso AVL com o $C_{L,\max}$ do designTool = **1,304**).
+$n_z = 2{,}5$, mesmo caso AVL com o $C_{L,\max}$ da asa vigente = **1,320**).
 O script roda de novo o mesmo caso do item 2 para ler as faixas completas
 (área de cada faixa) e confere que $C_L$, $\alpha$, $c_\ell$ e $c_m$ saem
 idênticos aos de `resultados_q2/strips_*.csv`.
@@ -493,21 +412,21 @@ Script: `q3_esforcos_asa.py`. Saídas em `resultados_q3/` e `tex_q3/`.
 
 | Esforço | Início do cruzeiro | Fim do cruzeiro |
 |---|---|---|
-| Sustentação da semi-asa | 3 068 kN | 2 117 kN |
-| Cortante na raiz ($y = 0$) | **1 217 kN** | **1 230 kN** |
-| Fletor na raiz | **19 350 kN·m** | **18 346 kN·m** |
-| Torçor na raiz | **+767 kN·m** | **+357 kN·m** |
-| Cortante na junção ($y = 2{,}98$ m) | 1 078 kN | 1 056 kN |
-| Fletor na junção | 15 924 kN·m | 14 937 kN·m |
-| Torçor na junção | +666 kN·m | +222 kN·m |
-| Torçor máximo (logo por fora do motor) | +1 180 kN·m | +863 kN·m |
-| Torçor mínimo (logo por dentro do motor) | −221 kN·m | −538 kN·m |
+| Sustentação da semi-asa | 3 129 kN | 2 153 kN |
+| Cortante na raiz ($y = 0$) | **1 279 kN** | **1 265 kN** |
+| Fletor na raiz | **19 552 kN·m** | **18 425 kN·m** |
+| Torçor na raiz | **+794 kN·m** | **+365 kN·m** |
+| Cortante na junção ($y = 2{,}98$ m) | 1 121 kN | 1 080 kN |
+| Fletor na junção | 15 971 kN·m | 14 928 kN·m |
+| Torçor na junção | +684 kN·m | +224 kN·m |
+| Torçor máximo (logo por fora do motor) | +1 176 kN·m | +855 kN·m |
+| Torçor mínimo (logo por dentro do motor) | −225 kN·m | −547 kN·m |
 
 Parcelas na raiz, início do cruzeiro:
 
 | Parcela | Cortante | Fletor | Torçor |
 |---|---|---|---|
-| Aerodinâmica | +3 068 kN | +40 890 kN·m | +1 966 kN·m |
+| Aerodinâmica | +3 129 kN | +41 093 kN·m | +1 993 kN·m |
 | Asa estrutural | −443 kN | −5 489 kN·m | 0 |
 | Combustível | −1 053 kN | −12 898 kN·m | 0 |
 | Motor | −232 kN | −2 302 kN·m | −1 402 kN·m |
@@ -518,11 +437,10 @@ Parcelas na raiz, início do cruzeiro:
 ![Esforços](resultados_q3/esforcos_asa.png)
 
 - **Alívio de combustível:** no início do cruzeiro, o combustível tira
-  12,9 MN·m do fletor da raiz. Por isso o fletor do início (mais pesado)
-  fica só 5% acima do do fim, e a cortante na raiz é praticamente a mesma.
-- **Torçor:** troca de sinal entre o MLG e o motor. O degrau no motor
-  (1,40 MN·m) é o maior efeito local e depende do braço de 6 m, que vem da
-  posição da nacele do DT.
+  12,9 MN·m do fletor da raiz. O fletor do início fica 6% acima do do fim.
+- **Torçor:** na raiz fica cabrador (+794 kN·m no início, +365 kN·m no fim).
+  O motor ainda introduz um degrau picador de 1,40 MN·m, pelo braço de 6 m
+  da nacele.
 
 ### 3.3 Verificações (impressas pelo script)
 

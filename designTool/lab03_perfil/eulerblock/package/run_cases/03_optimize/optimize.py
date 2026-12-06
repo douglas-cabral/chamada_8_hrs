@@ -20,10 +20,14 @@ Sept 2024
 '''
 
 # Modify path to include the Euler solver
+import os
 import sys
-with open('../eulerblock_path.txt') as f:
+_HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(_HERE, '..', 'eulerblock_path.txt')) as f:
     exec(f.read())
-sys.path.append(eulerblock_path)
+eulerblock_path = os.path.abspath(os.path.join(_HERE, eulerblock_path))
+sys.path.insert(0, eulerblock_path)
+os.chdir(_HERE)
 from eulerblock import euler_mod as eb
 
 import numpy as np
@@ -36,7 +40,7 @@ import time
 
 # Flow conditions
 mach = 0.85
-CLref = 0.470976947932197
+CLref = float(os.environ.get('NJ0502_CLREF', '0.470976947932197'))
 
 # Minimum thickness allowed
 tref = 0.12

@@ -37,6 +37,8 @@ GRUPO_G = [
     ('estabilidade e trem', 'opt_hist_g_estabilidade.png',
      ['SM_fwd', 'SM_aft', 'SM_aft_max', 'nlg_fwd', 'nlg_aft',
       'tipback', 'tailstrike', 'overturn', 'gear_te', 'gear_spar']),
+    ('nacele', 'opt_hist_g_nacele.png',
+     ['spray', 'nac_aft_le', 'nac_gnd', 'nac_mlg']),
 ]
 _FUS_H = [0.0, 2.27/4.0, 3.56/4.0, 1.0, 1.0, 1.07/4.0]
 _FUS_W = [0.0, 1.83/4.0, 3.49/4.0, 1.0, 1.0, 0.284/4]
@@ -138,15 +140,17 @@ def _nacele_cilindro(ax, x0, y0, length, diam, cor, n_est=11):
     ax.plot([x0, x1], [y0, y0], color=cor, lw=0.8, zorder=3)
 
 
-def _planta(ax, airplane, cor, rotulo, com_fuselagem):
+def _planta(ax, airplane, cor, rotulo, com_fuselagem, cor_nacele=None):
     geo, inp = airplane['geometry'], airplane['inputs']
     if com_fuselagem:
         xf, _, wf = _fuselagem(inp)
         ax.plot(xf, wf/2, color='0.4', lw=1.0)
         ax.plot(xf, -wf/2, color='0.4', lw=1.0)
+        cor_nacele = cor_nacele or '#d97706'
+    if cor_nacele:
         for sy in (1.0, -1.0):
             _nacele_cilindro(ax, inp['x_n'], sy*inp['y_n'],
-                             inp['L_n'], inp['D_n'], '#d97706')
+                             inp['L_n'], inp['D_n'], cor_nacele)
     xw = [inp['xr_w'], geo['xt_w'], geo['xt_w'] + geo['ct_w'],
           inp['xr_w'] + geo['cr_w']]
     yw = [0.0, geo['yt_w'], geo['yt_w'], 0.0]
@@ -161,7 +165,7 @@ def _planta(ax, airplane, cor, rotulo, com_fuselagem):
             color=cor, ms=4)
 
 
-def _lateral(ax, airplane, cor, rotulo, com_fuselagem):
+def _lateral(ax, airplane, cor, rotulo, com_fuselagem, cor_nacele=None):
     geo, inp = airplane['geometry'], airplane['inputs']
     if com_fuselagem:
         xf, hf, _ = _fuselagem(inp)
@@ -172,8 +176,10 @@ def _lateral(ax, airplane, cor, rotulo, com_fuselagem):
         ax.plot(xf, z_top, color='0.4', lw=1.0)
         ax.plot(xf, z_bot, color='0.4', lw=1.0)
         ax.plot([xf[-1], xf[-1]], [z_top[-1], z_bot[-1]], color='0.4', lw=1.0)
+        cor_nacele = cor_nacele or '#d97706'
+    if cor_nacele:
         _nacele_cilindro(ax, inp['x_n'], inp['z_n'],
-                         inp['L_n'], inp['D_n'], '#d97706')
+                         inp['L_n'], inp['D_n'], cor_nacele)
     ax.plot([inp['xr_w'], inp['xr_w'] + geo['cr_w']],
             [inp['zr_w']]*2, color=cor, lw=2.4, label=rotulo)
     ax.plot([geo['xr_h'], geo['xr_h'] + geo['cr_h']],
@@ -199,18 +205,22 @@ def _xmax_aeronave(airplane):
                geo['xr_h'] + geo['cr_h'], geo['xt_h'] + geo['ct_h'])
 
 
-def vistas(inputs_base, inputs_opt, path):
+def vistas(inputs_base, inputs_opt, path,
+           rotulos=('PRJ-22 (partida)', 'otimizada'), nacele_opt=False):
+    '''nacele_opt: desenha tambem a nacele da otimizada (na cor dela).'''
     ap_base = run_designTool(inputs_base)
     ap_opt = run_designTool(inputs_opt)
     fig, axes = plt.subplots(2, 1, figsize=(11.6, 8.2),
                              gridspec_kw={'height_ratios': [2.15, 1.0]})
-    _planta(axes[0], ap_base, COR_BASE, 'PRJ-22 (partida)', True)
-    _planta(axes[0], ap_opt, COR_OPT, 'otimizada', False)
+    _planta(axes[0], ap_base, COR_BASE, rotulos[0], True)
+    _planta(axes[0], ap_opt, COR_OPT, rotulos[1], False,
+            COR_OPT if nacele_opt else None)
     axes[0].set_ylabel('y [m]')
     axes[0].set_title('Vista em planta')
     axes[0].legend(loc='upper right', fontsize=9)
-    _lateral(axes[1], ap_base, COR_BASE, 'PRJ-22 (partida)', True)
-    _lateral(axes[1], ap_opt, COR_OPT, 'otimizada', False)
+    _lateral(axes[1], ap_base, COR_BASE, rotulos[0], True)
+    _lateral(axes[1], ap_opt, COR_OPT, rotulos[1], False,
+             COR_OPT if nacele_opt else None)
     axes[1].set_ylabel('z [m]')
     axes[1].set_xlabel('x [m]')
     axes[1].set_title('Vista lateral')

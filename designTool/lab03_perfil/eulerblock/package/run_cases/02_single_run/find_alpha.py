@@ -11,8 +11,11 @@ import time
 import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-eulerblock_path = os.path.abspath(os.path.join(_HERE, '..', '..'))
+with open(os.path.join(_HERE, '..', 'eulerblock_path.txt')) as f:
+    exec(f.read())
+eulerblock_path = os.path.abspath(os.path.join(_HERE, eulerblock_path))
 sys.path.insert(0, eulerblock_path)
+os.chdir(_HERE)
 
 from eulerblock import euler_mod as eb
 

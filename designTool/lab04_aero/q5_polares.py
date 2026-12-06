@@ -1,31 +1,3 @@
-'''
-PRJ-23 Lab 04 - Item 2.5: polares de arrasto da NJ-0502 no AVL.
-
-Quatro polares no Mach e na altitude do ponto de projeto, todas com a
-incidencia de empenagem do item 2.3 e as superficies de alta sustentacao
-neutras:
-
-  (a) fwd_livre  CG dianteiro, sem deflexoes de superficie de controle
-  (b) aft_livre  CG traseiro,  sem deflexoes de superficie de controle
-  (c) fwd_trim   CG dianteiro, arfagem compensada (CM = 0)
-  (d) aft_trim   CG traseiro,  arfagem compensada (CM = 0)
-
-Cada polar e varrida pela restricao de CL do AVL (comando "a c CL"), de
-CL = -0,5 (valor sugerido no enunciado) ate o CLmax obtido pelo metodo da secao
-critica do item 2.4, que e especifico de cada caso. O ponto de projeto e
-avaliado a parte e marcado nas curvas.
-
-O arquivo de saida guarda tambem alpha e delta_e de cada ponto, que sao os
-dados dos itens 2.6 (CL x alpha) e 2.7 (CL x delta_e), e o ajuste quadratico
-CD = CD0 + CD_alpha*alpha + CD_alpha2*alpha^2 pedido na Tab. 7 do enunciado
-(feito sobre a polar nao trimada de CG traseiro, o caso 5.b).
-
-Uso (a partir desta pasta):
-    python q5_polares.py           # roda o AVL e grava tudo
-    python q5_polares.py --tex     # refaz so CSV/tabelas/figuras
-Saidas: ../resultados_polares/ e ../tex_polares/
-'''
-
 import csv
 import json
 import os
@@ -75,7 +47,6 @@ def polar_avl(arq, mach, it, trim, CLs, tag):
 
 
 def calcula():
-    '''Roda o AVL e devolve o dicionario completo de resultados.'''
     ap = oc.run_designTool(oc.get_baseline())
     pp = pj.ponto_projeto(ap)
     its = pj.incidencias_eh()        # item 3 (resultados_q3/)
@@ -93,7 +64,8 @@ def calcula():
         CLs = np.linspace(CL_MIN, CLmax, N_PONTOS)
         # garante o ponto de projeto na grade
         CLs = np.unique(np.concatenate([CLs, [pp['CL']]]))
-        d = polar_avl(its[cg]['arquivo'], pp['M'], it, trim, CLs, 'pol_' + nome)
+        d = polar_avl(pj.avl_lab04(its[cg]['arquivo']), pp['M'], it, trim,
+                      CLs, 'pol_' + nome)
         # ponto de projeto: indice do CL mais proximo (esta na grade)
         i = int(np.argmin(np.abs(d['CL'] - pp['CL'])))
         d.update({'rotulo': rotulo, 'cg': cg, 'trim': trim, 'it_deg': it,
@@ -138,7 +110,6 @@ def calcula():
 
 
 def escreve_saidas(dados):
-    '''Grava JSON, CSV, tabelas LaTeX e figuras a partir de calcula().'''
     pp = dados['ponto_projeto']
     CD_dt_projeto = dados['CD_designTool_no_ponto']
     ajuste = dados['ajuste_quadratico']
@@ -213,9 +184,6 @@ def escreve_saidas(dados):
         f.write('\\bottomrule\n\\end{tabular}\n')
 
     # ---------------------------------------------- figuras
-    # o ultimo campo e o tamanho do marcador do ponto de projeto: as quatro
-    # configuracoes praticamente coincidem ali, entao os marcadores sao
-    # aninhados para que todos fiquem visiveis
     estilo = {'fwd_livre': ('tab:blue', '-', 13.0),
               'aft_livre': ('tab:red', '-', 10.5),
               'fwd_trim': ('tab:cyan', '--', 8.0),

@@ -1,0 +1,8 @@
+modo,re_lambda,im_lambda,wn_rad_s,zeta,periodo_s,tau_s,t_meia_s,t_dobro_s,nivel,criterio
+periodo curto,-0.468583,0.388538,0.608713,0.769793,16.1714,2.1341,1.4792,Inf,3,"zeta = 0.770, CAP = 0.026 1/s^2"
+fugoide,-0.001297,0.031479,0.031505,0.041156,199.6011,771.2217,534.5701,Inf,1,"zeta = 0.0412"
+altura,-0.000972,0.000000,0.000972,1.000000,NaN,1028.8309,713.1312,Inf,NaN,"estavel, tau = 1028.83 s"
+rolamento,-1.567712,0.000000,1.567712,1.000000,NaN,0.6379,0.4421,Inf,1,"tau_R = 0.638 s"
+direcional aperiodico,-0.682065,0.000000,0.682065,1.000000,NaN,1.4661,1.0162,Inf,NaN,"estavel, tau = 1.47 s"
+direcional aperiodico,0.680544,0.000000,0.680544,-1.000000,NaN,NaN,Inf,1.0185,4,"instavel, T_2 = 1.02 s"
+espiral,0.028834,0.000000,0.028834,-1.000000,NaN,NaN,Inf,24.0396,1,"T_2 = 24.0 s"

@@ -1,0 +1,103 @@
+% =====================================================================
+% Lab 04 --- Comparacao planilha empirica vs AVL (asa reta e torcida)
+% Incluido por main.tex.
+% =====================================================================
+
+\section{Comparação com a planilha empírica de estabilidade}
+\label{sec:comp-planilha}
+
+A Tab.~\ref{tab:comp-aero} a Tab.~\ref{tab:comp-defl} apresentam a
+comparação entre os valores de saída da planilha empírica e os obtidos
+com o AVL, para a asa reta (\code{aft.avl}) e para
+$\varepsilon_t=-7^\circ$ (\code{aft\_washout.avl}), no CG traseiro e
+$M=0{,}85$. Entram só saídas da planilha (células sem fundo amarelo)
+dos blocos de aerodinâmica, margem estática, ajuste de incidências e
+deflexão que têm correspondente no AVL. O desvio é
+$\Delta\% = 100\,(\mathrm{AVL}-\mathrm{planilha})/|\mathrm{planilha}|$;
+``troca sinal'' marca mudança de sinal. A asa reta não atinge o
+$C_L=1{,}074$ do ponto crítico da planilha.
+
+\begin{table}[H]
+\centering
+\caption{Aerodinâmica: saídas da planilha versus AVL.}
+\label{tab:comp-aero}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{AVL reta} & \multicolumn{2}{c}{AVL $-7^\circ$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Grandeza & Planilha & Valor & $\Delta$ [\%] & Valor & $\Delta$ [\%] \\
+\midrule
+$\beta=\sqrt{1-M^2}$
+  & $0{,}527$ & $0{,}527$ & $0{,}0$ & $0{,}527$ & $0{,}0$ \\
+$C_{MM,wf}$ / $C_{M0}$
+  & $-0{,}107$ & $-0{,}1056$ & $+1{,}3$ & $+0{,}0245$ & troca sinal \\
+$C_{L\alpha,w}$ / $C_{L\alpha}$ [rad$^{-1}$]
+  & $5{,}693$ & $6{,}759$ & $+18{,}7$ & $6{,}733$ & $+18{,}3$ \\
+$C_{L\alpha,wf}$ / $C_{L\alpha}$ [rad$^{-1}$]
+  & $5{,}579$ & $6{,}759$ & $+21{,}2$ & $6{,}733$ & $+20{,}7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Margem estática: saídas da planilha versus AVL.}
+\label{tab:comp-sm}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{AVL reta} & \multicolumn{2}{c}{AVL $-7^\circ$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Grandeza & Planilha & Valor & $\Delta$ [\%] & Valor & $\Delta$ [\%] \\
+\midrule
+$X_{np}$ [m]
+  & $30{,}129$ & $30{,}129$ & $0{,}0$ & $30{,}094$ & $-0{,}1$ \\
+$X_{np}$ [\% MAC]
+  & $39{,}990$ & $39{,}99$ & $0{,}0$ & $39{,}48$ & $-1{,}3$ \\
+$SM_{\mathrm{fwd}}$ [\% MAC]
+  & $19{,}960$ & $19{,}96$ & $0{,}0$ & $19{,}45$ & $-2{,}6$ \\
+$SM_{\mathrm{aft}}$ [\% MAC]
+  & $3{,}170$ & $3{,}17$ & $0{,}0$ & $2{,}67$ & $-15{,}8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ajuste de incidências: saídas da planilha versus AVL.}
+\label{tab:comp-inc}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{AVL reta} & \multicolumn{2}{c}{AVL $-7^\circ$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Grandeza & Planilha & Valor & $\Delta$ [\%] & Valor & $\Delta$ [\%] \\
+\midrule
+$i_w$ [$^\circ$]
+  & $4{,}821$ & $4{,}500$ & $-6{,}7$ & $4{,}500$ & $-6{,}7$ \\
+$i_h$ [$^\circ$]
+  & $+0{,}627$ & $-1{,}959$ & troca sinal & $+0{,}330$ & $-47{,}4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Deflexão no $C_L=1{,}074$: saídas da planilha versus AVL
+(caso crítico do item~4, CG dianteiro trimado, $\varepsilon_t=-7^\circ$).}
+\label{tab:comp-defl}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{AVL reta} & \multicolumn{2}{c}{AVL $-7^\circ$} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Grandeza & Planilha & Valor & $\Delta$ [\%] & Valor & $\Delta$ [\%] \\
+\midrule
+$\alpha$ [$^\circ$]
+  & $6{,}07$ & --- & --- & $10{,}61$ & $+74{,}8$ \\
+$\delta_e$ [$^\circ$]
+  & $-3{,}745$ & --- & --- & $-4{,}70$ & $-25{,}5$ \\
+\bottomrule
+\end{tabular}
+\end{table}

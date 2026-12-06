@@ -1,0 +1,62 @@
+{
+  "nome": "asa do Hype",
+  "planta": "trapezoidal, a mesma do designTool vigente",
+  "perfis": {
+    "interno": "otim_au1_175",
+    "externo": "otim_au1_225"
+  },
+  "y_perfil_interno_m": 2.98,
+  "y_perfil_externo_m": 21.0149,
+  "b_m": 63.6815,
+  "corda_raiz_m": 10.0221,
+  "corda_ponta_m": 2.0044,
+  "washout_deg": -9.0,
+  "iw_deg": 6.67786,
+  "it_fwd_deg": -0.1668788491737807,
+  "it_aft_deg": 1.3061816371202148,
+  "CLmax_fwd_trim": 1.3195,
+  "CLmax_aft_trim": 1.36261,
+  "CD_avl_fwd": 0.02103,
+  "e_avl_fwd": 0.7417,
+  "CD_avl_aft": 0.02106,
+  "e_avl_aft": 0.78,
+  "alpha_cruzeiro_fwd_deg": 0.00891,
+  "alpha_cruzeiro_aft_deg": -0.13121,
+  "delta_e_cruzeiro_fwd_deg": -0.00121,
+  "delta_e_cruzeiro_aft_deg": -0.00506,
+  "cd_euler_raiz": 0.057593848,
+  "cd_euler_ponta": 0.062059563,
+  "cd_euler_asa": 0.06013930555,
+  "cd_euler_lab03": 0.0539341948,
+  "cst": {
+    "otim_au1_175": {
+      "Al": [-0.19603817747520305, -0.0801640171358405, -0.26323414496528497, -0.05],
+      "Au": [0.175, 0.06209827048535561, 0.2788114533131564, 0.14766558674463606]
+    },
+    "otim_au1_225": {
+      "Al": [-0.15535724655591393, -0.07999649814989923, -0.225757506036986, -0.05],
+      "Au": [0.225, 0.05991475087708576, 0.31266187276120294, 0.14818688484436757]
+    }
+  },
+  "clmax_xfoil": {
+    "otim_au1_175": {
+      "corda_m": [2.0, 3.0, 4.0, 5.0, 6.9, 10.02],
+      "clmax": [1.8059, 1.8946, 1.9529, 1.9902, 2.0576, 2.1323]
+    },
+    "otim_au1_225": {
+      "corda_m": [2.0, 3.0, 4.0, 5.0, 6.9, 10.02],
+      "clmax": [1.9412, 2.013, 2.058, 2.0966, 2.1353, 2.1808]
+    }
+  },
+  "tc": {"otim_au1_175": 0.12197, "otim_au1_225": 0.12196},
+  "t_020_040_060": {
+    "otim_au1_175": [0.10667, 0.11776, 0.10581],
+    "otim_au1_225": [0.10793, 0.11776, 0.10534],
+    "lab03": [0.10463, 0.11766, 0.10655]
+  },
+  "arquivos_que_os_scripts_leem": {
+    "avl": ["AVL_package/fwd.avl", "AVL_package/aft.avl"],
+    "perfis": ["AVL_package/otim_au1_175.dat", "AVL_package/otim_au1_225.dat"],
+    "numeros": "AVL_package/asa_vigente.json"
+  }
+}

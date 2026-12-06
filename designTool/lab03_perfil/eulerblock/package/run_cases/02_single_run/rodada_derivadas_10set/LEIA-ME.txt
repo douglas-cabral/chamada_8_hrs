@@ -1,0 +1,12 @@
+Rodada do EulerBlock de 10/09 que estava solta na raiz do repositorio
+(movida para ca em 05/12).
+
+E uma execucao do 02_single_run com as derivadas ligadas: settings.txt pede
+derivadas de cl, cd e cm da parede (funcoes 9, 10 e 8), M = 0,85,
+alpha = 0,00546986 rad. derivatives.dat traz d(cl)/dX e d(cl)/dY por no da
+parede. grid.xyz e grid.png sao iguais aos da pasta 02_single_run;
+settings.txt, wall.dat, solution.vtk e derivatives.dat diferem pouco (outro
+alpha e derivadas ligadas). airfoil.dat e o perfil gerado pelo airfoil_mod
+nessa mesma sessao.
+
+E um arquivo de trabalho do Lab 03. Nao e usado por nenhum script.

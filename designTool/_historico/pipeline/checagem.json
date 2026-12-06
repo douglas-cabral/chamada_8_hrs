@@ -1,0 +1,19 @@
+{
+  "ok": false,
+  "itens": [
+    {
+      "nome": "restricoes_DT",
+      "ok": false,
+      "valor": -0.10619134401271024,
+      "limiar": "min g >= 0",
+      "msg": "SLSQP / designTool (Lab 02 + extras)"
+    },
+    {
+      "nome": "clmax_perfil",
+      "ok": true,
+      "valor": 1.773,
+      "limiar": "[1.77, 1.83]",
+      "msg": "XFOIL decolagem (MAC)"
+    }
+  ]
+}

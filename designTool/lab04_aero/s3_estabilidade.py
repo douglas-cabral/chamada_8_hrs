@@ -1,9 +1,11 @@
 '''
 PRJ-23 Lab 04 - Secao 3: derivadas de estabilidade (CG traseiro).
 
-Segue o roteiro do enunciado e o molde do item 5: o corpo e a asa reta
-(aft.avl oficial); a torcao de -7 deg entra so como subsecao de comparacao,
-com arquivos extras aft_washout.avl / fwd_washout.avl.
+Segue o roteiro do enunciado e o molde do item 5. A asa e a padrão
+(asa_padrao): aft_reta.avl zera a torcao; aft_washout.avl aplica -9 deg.
+i_t: asa torcida = asa padrão (asa_padrao/parametros.json); asa reta = i_t
+que trima no cruzeiro com torcao 0 (resultados_washout/q4_washout.json).
+Polares: reta = asa sem torcao do q4_washout; torcida = item 5 (asa final).
 
 Duas sessoes AVL por geometria, sem restricao de trimagem (d4 d4 0):
   1. alpha = 0, i_t = 0          -> CL0, CM0 (menu ft)
@@ -52,7 +54,7 @@ TEX = os.path.join(LAB, 'tex_s3')
 Q5 = os.path.join(LAB, 'resultados_q5', 'q5_polares.json')
 WO = os.path.join(LAB, 'resultados_washout', 'q4_washout.json')
 
-TWIST_TIP = -7.0
+TWIST_TIP = -9.0
 DEG2RAD = 180.0 / np.pi
 
 # sinais do enunciado (depois da conversao de unidade, se houver)
@@ -240,8 +242,10 @@ def ajuste_de(json_path, chave_ajuste):
         return {'CD0': a['CD0'], 'CDa': a['CD_alpha_por_rad'],
                 'CDaa': a['CD_alpha2_por_rad2'], 'r2': a['r2'],
                 'alpha': pol['alpha'], 'CD': pol['CD'], 'CL': pol['CL']}
-    a = j['polares']['ajuste']
-    pol = j['polares']['casos']['aft_livre']
+    # 'wo_reta': polar da asa sem torcao gravada por q4_washout.py
+    bloco = j['polares_reta'] if chave_ajuste == 'wo_reta' else j['polares']
+    a = bloco['ajuste']
+    pol = bloco['casos']['aft_livre']
     return {'CD0': a['CD0'], 'CDa': a['CD_alpha_por_rad'],
             'CDaa': a['CD_alpha2_por_rad2'], 'r2': a['r2'],
             'alpha': pol['alpha'], 'CD': pol['CD'], 'CL': pol.get('CL')}
@@ -253,14 +257,15 @@ def calcula():
     ap = oc.run_designTool(oc.get_baseline())
     pp = pj.ponto_projeto(ap)
     its = pj.incidencias_eh()
-    it_reta = its['aft']['it_deg']
+    it_torc = its['aft']['it_deg']          # asa final (asa_padrao)
+    # asa sem torcao: i_t que trima no cruzeiro, do estudo de washout (0 deg)
     with open(WO, encoding='utf-8') as f:
-        wo = json.load(f)
-    it_torc = wo['casos']['-7.0']['it_aft']
+        it_reta = float(json.load(f)['casos'][str(0.0)]['it_aft'])
     b2 = pp['bref'] / 2.0
 
-    print('gravando aft_washout.avl e fwd_washout.avl (Ainc 0 -> %+.1f deg)'
+    print('gravando aft_reta.avl (torcao 0) e aft_washout.avl (Ainc 0 -> %+.1f deg)'
           % TWIST_TIP)
+    escreve_avl_torcido('aft.avl', 'aft_reta.avl', 0.0, b2)
     escreve_avl_torcido('aft.avl', 'aft_washout.avl', TWIST_TIP, b2)
     escreve_avl_torcido('fwd.avl', 'fwd_washout.avl', TWIST_TIP, b2)
 
@@ -269,9 +274,9 @@ def calcula():
           % (gerais['m_kg'], gerais['fuel_frac'], gerais['Ixx']))
 
     configs = {
-        'reta': {'avl': 'aft.avl', 'it': it_reta, 'rotulo': 'asa reta'},
+        'reta': {'avl': 'aft_reta.avl', 'it': it_reta, 'rotulo': 'asa reta'},
         'torcida': {'avl': 'aft_washout.avl', 'it': it_torc,
-                    'rotulo': r'asa torcida ($\varepsilon_t=-7^\circ$)'},
+                    'rotulo': r'asa torcida ($\varepsilon_t=-9^\circ$)'},
     }
     resultados = {}
     for nome, cfg in configs.items():
@@ -294,8 +299,8 @@ def calcula():
                   resultados[nome]['CL0'], resultados[nome]['CM0'],
                   d['CL'], d['alpha_deg'], d['CLa'], d['Cma']))
 
-    aj_reta = ajuste_de(Q5, 'q5')
-    aj_torc = ajuste_de(WO, 'wo')
+    aj_reta = ajuste_de(WO, 'wo_reta')     # asa sem torcao (q4_washout)
+    aj_torc = ajuste_de(Q5, 'q5')          # asa final: fwd/aft.avl, -9 deg
     return {'ponto_projeto': pp, 'gerais': gerais,
             'ajuste_reta': {k: aj_reta[k] for k in
                             ('CD0', 'CDa', 'CDaa', 'r2')},
@@ -325,7 +330,7 @@ def escreve_saidas(dados):
               encoding='utf-8') as f:
         json.dump(dump, f, indent=2)
 
-    # figura do ajuste (item 5.b, asa reta) + a da torcida por cima
+    # figura do ajuste (metodo do item 5.b): asa sem torcao e asa final
     fig, ax = plt.subplots(figsize=(6.8, 4.3))
     for nome, cor, mk in (('polar_reta', 'tab:blue', 'o'),
                           ('polar_torcida', 'tab:red', 's')):
@@ -333,7 +338,8 @@ def escreve_saidas(dados):
         a = np.array(pol['alpha'])
         cd = np.array(pol['CD'])
         aj = dados['ajuste_reta' if nome.endswith('reta') else 'ajuste_torcida']
-        rot = 'asa reta (item 5.b)' if nome.endswith('reta') else r'$\varepsilon_t=-7^\circ$'
+        rot = (r'asa sem torção ($\varepsilon_t=0^\circ$)' if nome.endswith('reta')
+               else r'asa final ($\varepsilon_t=%+.0f^\circ$)' % TWIST_TIP)
         ax.plot(a, cd, mk, ms=4.5, color=cor, mfc='none', mew=1.1, label=rot)
         aa = np.linspace(a.min(), a.max(), 250)
         ax.plot(aa, np.polyval([aj['CDaa'], aj['CDa'], aj['CD0']],
@@ -549,8 +555,8 @@ def escreve_saidas(dados):
     with open(os.path.join(TEX, 'tab_washout_derivadas.tex'), 'w',
               encoding='utf-8') as f:
         f.write('\\begin{tabular}{lrrrl}\n\\toprule\n')
-        f.write('Parametro & Asa reta & $\\varepsilon_t=-7^\\circ$ & '
-                '$\\Delta$ & $\\Delta$ [\\%] \\\\\n\\midrule\n')
+        f.write(('Parametro & Asa reta & $\\varepsilon_t=%+.0f^\\circ$ & '
+                 '$\\Delta$ & $\\Delta$ [\\%%] \\\\\n\\midrule\n') % TWIST_TIP)
         for nome, a, b in comps:
             delta = b - a
             if a * b < 0:

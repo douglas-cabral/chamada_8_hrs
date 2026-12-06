@@ -1,0 +1,2 @@
+sucesso,status,n_vars,n_iter,n_objfun,n_designTool,tempo_s,W0_partida_kgf,W0_otimo_kgf,ganho_pct
+True,Optimization terminated successfully,13,8,9,217,2.425062656402588,275427.77336667984,273281.29426206456,0.7793255844818603

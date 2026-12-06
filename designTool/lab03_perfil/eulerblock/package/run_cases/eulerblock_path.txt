@@ -1,4 +1,6 @@
-# This file indicates the path to the eulerblock folder from the perspective
-# of the scripts present in the run folders
+# This file indicates the path to the eulerblock package folder
+# (the parent of the "eulerblock" Python package), relative to each
+# script inside run_cases/*/ .
+# The run scripts resolve this path from their own location (__file__).
 import os
-eulerblock_path = os.path.join('..','..')
+eulerblock_path = os.path.join('..', '..')

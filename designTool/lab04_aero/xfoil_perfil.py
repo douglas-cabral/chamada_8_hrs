@@ -1,21 +1,3 @@
-'''
-PRJ-23 Lab 04 - cl_max do perfil do Lab 03 em funcao do Reynolds local.
-
-O metodo da secao critica compara o cl da secao (coluna cl_norm do comando fs
-do AVL, que ja e o cl no plano normal ao bordo de ataque) com o cl_max do
-perfil. Como a corda varia de 10,02 m na raiz a 2,00 m na ponta, o Reynolds
-local varia por um fator de 5 e o cl_max nao e constante ao longo da
-envergadura. Este modulo levanta cl_max(Re) com o XFOIL para o mesmo perfil
-gravado em AVL_package/airfoil_lab03.dat (o otimo do Lab 03) e devolve um
-interpolador.
-
-O driver e o mesmo usado na campanha do Lab 03: PPAR com T=0,45 e N=200,
-varredura em alpha com retomada de passo menor quando o XFOIL perde a
-convergencia antes de caracterizar o estol.
-
-Uso: python xfoil_perfil.py  (grava resultados_comum/clmax_perfil_Re.json)
-'''
-
 import json
 import os
 import shutil

@@ -1,6 +1,6 @@
 Vortex Lattice Output -- Total Forces
 
- Configuration: NJ-0502 AFT | DT my_airplane | trapezio | airfoil_lab03 | CD
+ Configuration: NJ-0502 AFT | asa vigente | otim_au1_175 + otim_au1_225 | wa
      # Surfaces =   7
      # Strips   = 188
      # Vortices =1936
@@ -12,27 +12,27 @@ Vortex Lattice Output -- Total Forces
 
  Run case:  -unnamed-                              
 
-  Alpha =   0.03634     pb/2V =  -0.00000     p'b/2V =  -0.00000
+  Alpha =  -0.13121     pb/2V =  -0.00000     p'b/2V =  -0.00000
   Beta  =   0.00000     qc/2V =   0.00000
   Mach  =     0.850     rb/2V =  -0.00000     r'b/2V =  -0.00000
 
-  CXtot =  -0.01993     Cltot =   0.00000     Cl'tot =   0.00000
-  CYtot =  -0.00008     Cmtot =   0.00000
-  CZtot =  -0.47021     Cntot =   0.00003     Cn'tot =   0.00003
+  CXtot =  -0.02213     Cltot =   0.00000     Cl'tot =   0.00000
+  CYtot =  -0.00004     Cmtot =  -0.00000
+  CZtot =  -0.47015     Cntot =   0.00001     Cn'tot =   0.00001
 
   CLtot =   0.47020
-  CDtot =   0.02023
-  CDvis =   0.01328     CDind = 0.0069468
-  CLff  =   0.46199     CDff  = 0.0084821    | Trefftz
-  CYff  =  -0.00000         e =    0.7563    | Plane  
+  CDtot =   0.02106
+  CDvis =   0.01328     CDind = 0.0077756
+  CLff  =   0.46238     CDff  = 0.0082383    | Trefftz
+  CYff  =   0.00000         e =    0.7800    | Plane  
 
    flap            =   0.00000
    slat            =   0.00000
    aileron         =   0.00000
-   elevator        =   0.00004
+   elevator        =  -0.00219
    rudder          =   0.00000
 
-   it              =  -1.95893
+   it              =   1.30433
  ---------------------------------------------------------------
 
  Operation of run case 1/1:   -unnamed-                              

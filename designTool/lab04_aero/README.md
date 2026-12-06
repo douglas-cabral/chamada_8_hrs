@@ -1,5 +1,13 @@
 # Lab 04 — Análise aerodinâmica (AVL)
 
+> **Rodado de novo em 05/12 com a asa do Hype** (`ANGLE 6.6779`, perfis
+> `otim_au1_175`/`otim_au1_225`, washout −9°). Os JSON, CSV, tabelas e figuras
+> das pastas `resultados_*` já são da aeronave final; o resumo dos números está
+> no `README.md` da raiz (ficha da aeronave final). O texto abaixo é o do
+> relatório do Lab 04 entregue (asa reta com `ANGLE 4.5` e perfil do Lab 03).
+> Os números dele (i_t −3,429°/−1,959°, C_Lmax 0,854 etc.) **não** valem mais.
+> Os comandos e a ordem de execução continuam valendo.
+
 ## Item 3: incidência da EH que zera o profundor no cruzeiro
 
 Ponto de projeto (mesmo método do Lab 03, meio do cruzeiro, `my_airplane` atual):
@@ -35,7 +43,7 @@ mn 0.85
 a c 0.4702
 d4 pm 0.0
 de
-1 -3.429        (aft.avl: 1 -1.959)
+1 -0.167        (aft.avl: 1 1.306; asa do Hype)
                 (ENTER em branco)
 x
 t               (plano de Trefftz; h exporta plot.ps)
@@ -185,8 +193,8 @@ que refaz só CSV, tabelas e figuras a partir do JSON já gravado, sem chamar o
 AVL. A pasta de trabalho `_avl_tmp/` leva o PID no
 nome, então duas execuções simultâneas não se atrapalham.
 
-`AVL_package/estudo_quebra_asa/scripts/_write_avl_trap.py` (o gerador dos
-`fwd.avl`/`aft.avl`) foi atualizado para emitir o `ANGLE 4.5` e o `DESIGN it`,
+`AVL_package/gerador/_write_avl_trap.py` (o gerador dos
+`fwd.avl`/`aft.avl`) foi atualizado para emitir o `ANGLE` e o `DESIGN it`,
 que antes só existiam nos arquivos editados à mão e se perderiam numa
 regeração.
 

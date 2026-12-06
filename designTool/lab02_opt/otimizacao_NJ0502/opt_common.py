@@ -48,6 +48,8 @@ DESIGN_VARS = [
     ('x_mlg',   r'$x_{mlg}$',    'm',     1.0,       29.0,       36.0),
     ('y_mlg',   r'$y_{mlg}$',    'm',     1.0,        4.0,        6.95),
     ('z_lg',    r'$z_{lg}$',     'm',     1.0,       -7.0,       -4.5),
+    ('x_n',     r'$x_n$',        'm',     1.0,       14.0,       27.0),
+    ('y_n',     r'$y_n$',        'm',     1.0,        5.5,       14.0),
 ]
 
 DV_INDEX = {spec[0]: i for i, spec in enumerate(DESIGN_VARS)}
@@ -57,10 +59,14 @@ B_W_MAX = 64.9
 WHEEL_SPAN_MAX = 13.9
 H_TAIL_MAX = 20.0
 XI_MLG_MIN = 0.50
-XI_MLG_MAX = 1.00
+XI_MLG_MAX = 1.00  # corda local; 0.70 exige quebra (Yehudi), nao o trapezio
 CLV_MAX = 0.75
 SM_FWD_MAX = 0.30
 SM_AFT_MAX = 0.10
+SPRAY_DEG = 22.0          # semi-angulo do cone de spray do trem de nariz
+DZ_NAC = 2.726            # nacele abaixo do BA da asa (offset da linha de base)
+NAC_GND_MIN = 0.5         # folga nacele-solo [m]
+NAC_MLG_GAP = 1.0         # folga borda interna da nacele ao trem [m]
 
 CONSTRAINTS = [
     ('landing',    r'$\Delta S_{wlan} \geq 0$',
@@ -120,12 +126,31 @@ CONSTRAINTS = [
     ('ht_te',      r'$x_{\mathrm{TE},h} \leq L_f$',
      r'$(L_f - x_{\mathrm{TE},h})/L_f$',
      lambda r: (r['L_f'] - r['x_te_h'])/r['L_f'], 'adicionada'),
+    ('spray',      r'nacele fora do cone de spray de $22^\circ$',
+     r'$(x_{nlg}+(y_n-D_n/2)/\tan 22^\circ-x_n)/L_f$',
+     lambda r: r['spray']/r['L_f'], 'lab04'),
+    ('nac_aft_le', r'saida da nacele $\geq$ BA em $y_n$',
+     r'$(x_n+L_n-x_{LE,n})/L_n$',
+     lambda r: (r['x_n'] + r['L_n'] - r['x_le_n'])/r['L_n'], 'lab04'),
+    ('nac_gnd',    r'nacele $\geq 0{,}5$ m do solo',
+     r'$(z_n-D_n/2-z_{lg}-0{,}5)/D_n$',
+     lambda r: (r['z_n'] - r['D_n']/2 - r['z_lg'] - NAC_GND_MIN)/r['D_n'],
+     'lab04'),
+    ('nac_mlg',    r'nacele por fora do trem ($+1$ m)',
+     r'$(y_n-D_n/2-y_{mlg}-1)/D_n$',
+     lambda r: (r['y_n'] - r['D_n']/2 - r['y_mlg'] - NAC_MLG_GAP)/r['D_n'],
+     'lab04'),
 ]
 
 CON_NAMES = [c[0] for c in CONSTRAINTS]
 CON_INDEX = {c[0]: i for i, c in enumerate(CONSTRAINTS)}
 
 def get_baseline():
+    '''Inputs da aeronave vigente: my_airplane de standard_airplane.py.
+
+    E a unica fonte da aeronave para todos os labs. (O pipeline/estado.json,
+    hoje em _historico/, nao e mais consultado.)
+    '''
     return copy.deepcopy(standard_airplane(BASELINE_NAME)['inputs'])
 
 
@@ -152,6 +177,12 @@ def extract(airplane):
     c_mlg = geo['cr_w'] + eta*(geo['ct_w'] - geo['cr_w'])
     xi_mlg = (inp['x_mlg'] - x_le_mlg)/c_mlg
 
+    semi = geo['b_w']/2.0
+    eta_n = min(inp['y_n']/semi, 1.0)
+    x_le_n = inp['xr_w'] + eta_n*(geo['xt_w'] - inp['xr_w'])
+    y_in = inp['y_n'] - 0.5*inp['D_n']
+    spray = (inp['x_nlg'] + y_in/np.tan(SPRAY_DEG*deg2rad) - inp['x_n'])
+
     return {
         'W0': tmt['W0'],
         'W_empty': tmt['W_empty'],
@@ -172,6 +203,7 @@ def extract(airplane):
         'b_w': geo['b_w'],
         'S_h': geo['S_h'],
         'S_v': geo['S_v'],
+        'y_mlg': inp['y_mlg'],
         'wheel_span': 2.0*inp['y_mlg'],
         'h_tail': geo['zt_v'] - inp['z_lg'],
         'xi_mlg': xi_mlg,
@@ -186,6 +218,14 @@ def extract(airplane):
         'cr_h': geo['cr_h'],
         'x_te_h': geo['xr_h'] + geo['cr_h'],
         'Lc_h': inp['Lc_h'],
+        'x_n': inp['x_n'],
+        'y_n': inp['y_n'],
+        'z_n': inp['z_n'],
+        'z_lg': inp['z_lg'],
+        'L_n': inp['L_n'],
+        'D_n': inp['D_n'],
+        'x_le_n': x_le_n,
+        'spray': spray,
     }
 
 
@@ -243,6 +283,10 @@ class Model(object):
         inputs = copy.deepcopy(self.base_inputs)
         for name, value in zip(self.dv_names, self.to_physical(x)):
             inputs[name] = value
+        if inputs.get('n_engines_under_wing', 0):
+            inputs['z_n'] = (inputs['zr_w']
+                             + inputs['y_n']*np.tan(inputs['dihedral_w'])
+                             - DZ_NAC)
         return inputs
 
     def _key(self, x):
@@ -340,4 +384,8 @@ def physical_report(res):
         ('Lb_v [-]',            res['Lb_v']),
         ('x_te_h [m]',          res['x_te_h']),
         ('Lc_h [-]',            res['Lc_h']),
+        ('x_n [m]',             res['x_n']),
+        ('y_n [m]',             res['y_n']),
+        ('z_n [m]',             res['z_n']),
+        ('spray [m]',           res['spray']),
     ]

@@ -14,9 +14,11 @@ Sept 2022
 import os
 import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
-# Path absoluto: o txt original (../eulerblock_path.txt) depende do cwd.
-eulerblock_path = os.path.abspath(os.path.join(_HERE, '..', '..'))
+with open(os.path.join(_HERE, '..', 'eulerblock_path.txt')) as f:
+    exec(f.read())
+eulerblock_path = os.path.abspath(os.path.join(_HERE, eulerblock_path))
 sys.path.insert(0, eulerblock_path)
+os.chdir(_HERE)
 from eulerblock import euler_mod as eb
 import airfoil_mod as am
 
