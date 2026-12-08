@@ -1,0 +1,2 @@
+Euler: 1 perfis a rodar (0 no cache)
+  otim_au1_200                 a= 0.938 cl=0.4710 cd=0.05982 cm=-0.1819 (409 s)

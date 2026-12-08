@@ -1,0 +1,4 @@
+Euler: 3 perfis a rodar (0 no cache)
+  otim_au1_175                 a= 1.208 cl=0.4710 cd=0.05759 cm=-0.1769 (377 s)
+  otim_au1_150                 a= 1.465 cl=0.4713 cd=0.05564 cm=-0.1739 (383 s)
+  otim_au1_225                 a= 0.659 cl=0.4710 cd=0.06206 cm=-0.1864 (498 s)

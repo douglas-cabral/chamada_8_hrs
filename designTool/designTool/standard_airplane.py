@@ -236,10 +236,15 @@ def standard_airplane(name):
                     'x_tailstrike' : 47.5, # NSEI Longitudinal position of critical tailstrike point [m]
                     'z_tailstrike' : -2.98, # NSEI Vertical position of critical tailstrike point [m]
                     
-                    'c_tank_c_w' : 0.4, # NSEI Fraction of the wing chord occupied by the fuel tank
-                    'x_tank_c_w' : 0.2, # NSEIFraction of the wing chord where fuel tank starts
+                    # Tanque ajustado ao requisito de fracao da envergadura (<= 95%).
+                    # Antes: c 0.40, x 0.20, fim em 0.98 da semi-envergadura.
+                    # Ao encurtar para 0.95 o volume caia 0.92%; a corda do
+                    # tanque passou de 40% para 40.38% (fim mantido em 60% da
+                    # corda) e o tank_excess voltou a ~0 (+0.02%). W0 nao muda.
+                    'c_tank_c_w' : 0.4038, # Fraction of the wing chord occupied by the fuel tank
+                    'x_tank_c_w' : 0.1962, # Fraction of the wing chord where fuel tank starts
                     'b_tank_b_w_start' : 0.0, # NSEI Fraction of the wing semi-span where fuel tank starts
-                    'b_tank_b_w_end' : 0.98, # NSEI Fraction of the wing semi-span where fuel tank ends
+                    'b_tank_b_w_end' : 0.95, # Fraction of the wing semi-span where fuel tank ends
                     
                     # 'clmax_w' : 1.8, # NSEI Maximum lift coefficient of wing airfoil (Lab 02)
                     # clmax 2D do perfil do Lab 03 no XFOIL de decolagem.

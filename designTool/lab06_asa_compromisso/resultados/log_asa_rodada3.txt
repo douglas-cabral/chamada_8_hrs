@@ -1,0 +1,35 @@
+XFOIL: 6 polares a rodar
+AVL: 13 casos a rodar
+  R_otim_au1_200__P_otim_au1_200               eps=-10.0 CLmax=1.3247 CD=0.02184 e=0.695 it=+0.52 iw=6.86 eta=0.58 (166 s)
+  R_otim_au1_150__P_otim_au1_200               eps= -8.0 CLmax=1.2721 CD=0.02074 e=0.757 it=-0.52 iw=6.58 eta=0.77 (168 s)
+  R_otim_au1_200__P_otim_au1_200               eps= -9.0 CLmax=1.3115 CD=0.02135 e=0.723 it=+0.12 iw=6.58 eta=0.77 (169 s)
+  R_otim_au1_150__P_otim_au1_200               eps= -9.0 CLmax=1.2950 CD=0.02109 e=0.739 it=-0.12 iw=6.87 eta=0.58 (172 s)
+  R_otim_au1_175__P_otim_au1_200               eps= -8.0 CLmax=1.2779 CD=0.02081 e=0.754 it=-0.41 iw=6.47 eta=0.77 (172 s)
+  R_otim_au1_150__P_otim_au1_225               eps=-10.0 CLmax=1.3161 CD=0.02136 e=0.723 it=+0.12 iw=7.07 eta=0.54 (174 s)
+  R_otim_au1_150__P_otim_au1_200               eps=-10.0 CLmax=1.3017 CD=0.02153 e=0.714 it=+0.27 iw=7.16 eta=0.54 (174 s)
+  R_otim_au1_175__P_otim_au1_200               eps=-10.0 CLmax=1.3149 CD=0.02164 e=0.708 it=+0.38 iw=7.05 eta=0.58 (175 s)
+  R_otim_au1_200__P_otim_au1_200               eps= -8.0 CLmax=1.2877 CD=0.02094 e=0.746 it=-0.28 iw=6.29 eta=0.77 (180 s)
+  R_otim_au1_175__P_otim_au1_200               eps= -9.0 CLmax=1.3017 CD=0.02118 e=0.734 it=-0.02 iw=6.76 eta=0.77 (181 s)
+  R_otim_au1_225__P_otim_au1_225               eps=-10.0 CLmax=1.3483 CD=0.02183 e=0.695 it=+0.50 iw=6.62 eta=0.58 (109 s)
+  R_otim_au1_175__P_otim_au1_225               eps=-10.0 CLmax=1.3303 CD=0.02146 e=0.718 it=+0.23 iw=6.97 eta=0.54 (120 s)
+  R_otim_au1_225__P_otim_au1_225               eps= -9.0 CLmax=1.3377 CD=0.02133 e=0.723 it=+0.10 iw=6.33 eta=0.61 (123 s)
+
+asa                                             eps   CLmax    CD_cr      e
+R_otim_au1_150__P_otim_au1_200                 -8.0  1.2721  0.02074  0.757
+R_otim_au1_150__P_otim_au1_200                 -9.0  1.2950  0.02109  0.739
+R_otim_au1_150__P_otim_au1_200                -10.0  1.3017  0.02153  0.714
+R_otim_au1_175__P_otim_au1_200                 -8.0  1.2779  0.02081  0.754
+R_otim_au1_175__P_otim_au1_200                 -9.0  1.3017  0.02118  0.734
+R_otim_au1_175__P_otim_au1_200                -10.0  1.3149  0.02164  0.708
+R_otim_au1_200__P_otim_au1_200                 -8.0  1.2877  0.02094  0.746
+R_otim_au1_200__P_otim_au1_200                 -9.0  1.3115  0.02135  0.723
+R_otim_au1_200__P_otim_au1_200                -10.0  1.3247  0.02184  0.695
+R_otim_au1_150__P_otim_au1_225                 -8.0  1.2899  0.02064  0.762
+R_otim_au1_150__P_otim_au1_225                 -9.0  1.3098  0.02095  0.746
+R_otim_au1_150__P_otim_au1_225                -10.0  1.3161  0.02136  0.723
+R_otim_au1_175__P_otim_au1_225                 -8.0  1.2957  0.02070  0.759
+R_otim_au1_175__P_otim_au1_225                 -9.0  1.3195  0.02103  0.742
+R_otim_au1_175__P_otim_au1_225                -10.0  1.3303  0.02146  0.718
+R_otim_au1_225__P_otim_au1_225                 -8.0  1.3142  0.02093  0.745
+R_otim_au1_225__P_otim_au1_225                 -9.0  1.3377  0.02133  0.723
+R_otim_au1_225__P_otim_au1_225                -10.0  1.3483  0.02183  0.695

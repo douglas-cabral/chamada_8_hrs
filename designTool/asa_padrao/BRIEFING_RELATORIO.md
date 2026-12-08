@@ -131,7 +131,7 @@ Na raiz da semi-asa: cortante 1 279 kN e 1 265 kN, fletor 19 552 kN·m e 18 425 
 - No AVL a nacele tira 6,5% da CMA (0,45 m). A estimativa empírica de Torenbeek para naceles à frente do bordo de ataque (k_n = −4, D_n = 3,94 m) tira 5,1% da CMA. Com ela, o designTool daria SM_aft ≈ 4,9%. As duas estimativas são da mesma ordem: o efeito das naceles é real.
 - Ressalva: a coincidência sem nacele é em parte compensação. A fuselagem pesa −30,6% da CMA no AVL e −9,9% no designTool; asa e EH compensam no sentido oposto.
 - **Critério adotado:** o roteiro pede SM_aft ≥ 5%. O professor aceita SM_aft > 0 se a aeronave tiver fly-by-wire (estabilidade estática relaxada). O relatório precisa dizer explicitamente que a NJ-0502 adota FBW. Na matriz de conformidade, a linha fica "SM traseira > 0 (FBW)", com nota. Sem o FBW, nem o AVL (3,4%) nem o designTool corrigido (4,9%) atendem os 5%.
-- SM dianteira: 20,2% no AVL (X_np do CG traseiro e x_cg dianteiro de 28,751 m) e 26,8% no designTool, ambas ≤ 30%.
+- SM dianteira: 20,7% no AVL (X_np do CG traseiro e x_cg dianteiro de 28,717 m) e 27,3% no designTool, ambas ≤ 30%. Antes da correção do tanque (07/12) o x_cg dianteiro era 28,751 m e as margens eram 20,2% e 26,8%. O valor do AVL foi recalculado com o mesmo X_np, sem rodar o AVL de novo.
 
 ### C_nβ negativo
 
@@ -178,7 +178,7 @@ Feitos com o simulador do MVO-32 adaptado (`analise_MVO32/analise_dinamica_NJ050
 | Item | Requisito | Situação |
 |---|---|---|
 | C_mα | < 0 | ✓ −0,230/rad |
-| SM dianteira | ≤ 30% | ✓ 20,2% (AVL) / 26,8% (designTool) |
+| SM dianteira | ≤ 30% | ✓ 20,7% (AVL) / 27,3% (designTool) |
 | SM traseira | ≥ 5% (roteiro) ou > 0 com FBW | ✓ com FBW: 3,4% (AVL) |
 | C_ℓβ | < 0 | ✓ −0,175/rad |
 | **C_nβ** | **> 0** | **✗ −0,130/rad** |
@@ -186,6 +186,7 @@ Feitos com o simulador do MVO-32 adaptado (`analise_MVO32/analise_dinamica_NJ050
 | Deflexão de profundor | ≤ 30° | ✓ maior trimagem −6,45° (V_A, CG dianteiro, fim do cruzeiro) |
 | C_L da EV em OEI | ≤ 0,75 | ✓ no limite (restrição ativa) |
 | **Início do estol** | 2y/b do início do estol ≤ 2y/b do aileron | **✗** η = 0,773 contra 0,68 |
+| Fração da semi-envergadura do tanque | ≤ 95% | ✓ 95%. Corrigido em 07/12: era 98%. A corda do tanque passou de 40% para 40,4% (19,6–60% da corda) para manter o volume. W0 e CG traseiro não mudam; o CG dianteiro avança 3,4 cm. |
 | Envergadura | o modelo traz "gate código C: 36 m" | é texto padrão do modelo. O requisito da NJ-0502 é código E (< 65 m), e b = 63,68 m atende |
 
 ### Estol fora do aileron, sem mexer na torção (proposta para o relatório)

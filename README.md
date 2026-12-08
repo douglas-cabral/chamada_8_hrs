@@ -63,8 +63,9 @@ seja, cobre o valor do dimensionamento.
 | Fuselagem: L / D | 65,09 m / 5,96 m |
 | Naceles x_n / y_n / z_n | 19,416 / 9,92 / −2,985 m |
 | Trem principal x_mlg / y_mlg / z_lg | 31,466 / 6,95 / −5,807 m |
-| CG dianteiro / traseiro / PN (designTool) | 28,751 / 29,910 / 30,601 m |
-| Margem estática dianteira / traseira (designTool) | 26,8% / 10,0% |
+| CG dianteiro / traseiro / PN (designTool) | 28,717 / 29,910 / 30,601 m |
+| Margem estática dianteira / traseira (designTool) | 27,3% / 10,0% |
+| Tanque de combustível (semi-envergadura / corda) | 0–95% / 19,6–60% (corrigido em 07/12; era 0–98% / 20–60%) |
 | C_Lmax limpo (dimensionamento) / C_Lmax decolagem | 1,304 / 2,225 |
 | Restrições do Lab 02 | todas atendidas (as mais apertadas a −0,0004, tolerância do SLSQP) |
 

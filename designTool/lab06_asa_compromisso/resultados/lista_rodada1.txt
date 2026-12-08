@@ -1,0 +1,11 @@
+lab03 ponta2_cm14_f025_t000
+lab03 ponta2_cm14_f050_t000
+lab03 ponta2_cm14_f075_t000
+raiz2_cm06_f025_t000 lab03
+raiz2_cm06_f025_t000 ponta2_cm14_f025_t000
+raiz2_cm06_f025_t000 ponta2_cm14_f050_t000
+raiz2_cm06_f025_t000 ponta2_cm14_f075_t000
+raiz2_cm06_f050_t000 lab03
+raiz2_cm06_f050_t000 ponta2_cm14_f025_t000
+raiz2_cm06_f050_t000 ponta2_cm14_f050_t000
+raiz2_cm06_f050_t000 ponta2_cm14_f075_t000
