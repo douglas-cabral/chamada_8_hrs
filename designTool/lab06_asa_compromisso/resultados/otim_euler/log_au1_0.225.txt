@@ -1,0 +1,20 @@
+[au1_0.225] aval  1  cd=0.09011 cl=0.5565 maxt=0.1292 alpha=1.790 Au1=0.2250 (109 s)
+[au1_0.225] aval  2  cd=0.06890 cl=0.4048 maxt=0.1239 alpha=0.361 Au1=0.2250 (390 s)
+[au1_0.225] aval  3  cd=0.06700 cl=0.4820 maxt=0.1201 alpha=0.642 Au1=0.2250 (466 s)
+[au1_0.225] aval  4  cd=0.07980 cl=0.4390 maxt=0.1244 alpha=0.395 Au1=0.2250 (566 s)
+[au1_0.225] aval  5  cd=0.06324 cl=0.4754 maxt=0.1203 alpha=0.579 Au1=0.2250 (804 s)
+[au1_0.225] aval  6  cd=0.06336 cl=0.4709 maxt=0.1200 alpha=0.709 Au1=0.2250 (920 s)
+[au1_0.225] aval  7  cd=0.06231 cl=0.4720 maxt=0.1200 alpha=0.622 Au1=0.2250 (1222 s)
+[au1_0.225] aval  8  cd=0.06334 cl=0.4685 maxt=0.1200 alpha=0.631 Au1=0.2250 (1305 s)
+[au1_0.225] aval  9  cd=nan cl=nan maxt=0.1200 alpha=0.624 Au1=0.2250 (1532 s)
+[au1_0.225] aval 10  cd=0.06229 cl=0.4720 maxt=0.1200 alpha=0.622 Au1=0.2250 (1943 s)
+[au1_0.225] aval 11  cd=0.06221 cl=0.4710 maxt=0.1200 alpha=0.639 Au1=0.2250 (2055 s)
+[au1_0.225] aval 12  cd=0.06210 cl=0.4711 maxt=0.1200 alpha=0.658 Au1=0.2250 (2250 s)
+[au1_0.225] aval 13  cd=0.06208 cl=0.4710 maxt=0.1200 alpha=0.648 Au1=0.2250 (2308 s)
+[au1_0.225] aval 14  cd=0.06206 cl=0.4710 maxt=0.1200 alpha=0.658 Au1=0.2250 (2400 s)
+Singular matrix E in LSQ subproblem    (Exit mode 5)
+            Current function value: 0.0620620208
+            Iterations: 11
+            Function evaluations: 14
+            Gradient evaluations: 11
+[au1_0.225] fim: Singular matrix E in LSQ subproblem

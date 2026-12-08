@@ -1,0 +1,9 @@
+# pastas de trabalho (recriadas a cada execucao)
+__pycache__/
+*.pyc
+_euler_opt/
+_euler_tmp/
+# modelos intermediarios do AVL (um por caso da varredura; os finais estao
+# em avl_final/)
+avl_modelos/
+*.tmp

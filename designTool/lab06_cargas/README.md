@@ -391,6 +391,15 @@ Script: `q3_esforcos_asa.py`. Saídas em `resultados_q3/` e `tex_q3/`.
 | MLG | um por semi-asa, em $y_{mlg} = 6{,}95$ m. **Recolhido em cruzeiro:** a carga entra pelo munhão, na longarina traseira (60% da corda, $x = 28{,}16$ m), e não no $x_{mlg} = 31{,}47$ m do DT, que é a roda baixada e cai no bordo de fuga |
 | Inércia | peso × $n_z = 2{,}5$, para baixo (arfagem constante, sem aceleração angular) |
 
+- **Tanque corrigido em 07/12 (cargas não recalculadas):** o tanque do
+  `my_airplane` passou a ir de $0$ a $0{,}95\,b/2$ e de 19,6% a 60% da corda.
+  As cargas desta pasta foram calculadas com o tanque antigo ($0{,}98\,b/2$,
+  20–60%). Com o mesmo $W_{fuel}$, o combustível fica um pouco mais para
+  dentro: o centroide da distribuição proporcional à corda cai de
+  $0{,}385$ para $0{,}378$ da semi-envergadura. Isso reduz o alívio de
+  fletor na raiz em cerca de 260 kN·m (estimativa com $n_z = 2{,}5$, início
+  do cruzeiro), cerca de +1,3% sobre os 19 552 kN·m. O centroide na corda
+  passa de 40% para 39,8%, efeito desprezível no torçor.
 - **Eixo do torçor:** 40% da corda local, no meio da caixa do tanque
   (20–60%), que faz o papel das longarinas. O CG da asa (DT: 40% da corda)
   e o centroide do tanque também ficam a 40%, então **asa e combustível

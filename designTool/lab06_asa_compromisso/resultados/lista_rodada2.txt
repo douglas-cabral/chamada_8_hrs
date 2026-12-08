@@ -1,0 +1,8 @@
+otim_au1_225 otim_au1_225
+otim_au1_175 otim_au1_175
+otim_au1_150 otim_au1_150
+lab03 otim_au1_225
+lab03 otim_au1_175
+otim_au1_150 otim_au1_225
+otim_au1_175 otim_au1_225
+lab03 ponta2_cm14_f075_t000

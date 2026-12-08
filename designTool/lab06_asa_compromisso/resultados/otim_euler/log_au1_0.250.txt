@@ -1,0 +1,6 @@
+[au1_0.250] aval  1  cd=0.10010 cl=0.5630 maxt=0.1323 alpha=1.790 Au1=0.2500 (113 s)
+[au1_0.250] aval  2  cd=0.07465 cl=0.4133 maxt=0.1248 alpha=0.181 Au1=0.2500 (215 s)
+[au1_0.250] aval  3  cd=nan cl=nan maxt=0.1201 alpha=0.355 Au1=0.2500 (777 s)
+[au1_0.250] aval  4  cd=0.07391 cl=0.4200 maxt=0.1243 alpha=0.198 Au1=0.2500 (845 s)
+[au1_0.250] aval  5  cd=0.11401 cl=0.4614 maxt=0.1291 alpha=0.260 Au1=0.2500 (937 s)
+[au1_0.250] aval  6  cd=nan cl=nan maxt=0.1236 alpha=0.216 Au1=0.2500 (1239 s)
